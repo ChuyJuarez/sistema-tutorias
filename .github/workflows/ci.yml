@@ -1,0 +1,107 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  ci:
+    name: Lint y build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Instalar pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+
+      - name: Instalar dependencias
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Build
+        run: pnpm build
+
+  e2e:
+    name: E2E (Playwright)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      DATABASE_URL: postgresql://tutoria:tutoria@localhost:5432/tutorias_test_e2e
+      REDIS_URL: redis://localhost:6379
+      JWT_ACCESS_SECRET: ci-e2e-access-secret
+      JWT_REFRESH_SECRET: ci-e2e-refresh-secret
+      ENCRYPTION_KEY: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+      # Límites amplios para que la suite no golpee los rate limits por IP en CI.
+      GLOBAL_RATE_LIMIT_MAX: 1000000
+      LOGIN_RATE_LIMIT_MAX: 1000000
+      FORGOT_RATE_LIMIT_MAX: 1000000
+      RESET_RATE_LIMIT_MAX: 1000000
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: tutoria
+          POSTGRES_PASSWORD: tutoria
+          POSTGRES_DB: tutorias_test_e2e
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U tutoria -d tutorias_test_e2e"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Instalar pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+
+      - name: Instalar dependencias
+        run: pnpm install --frozen-lockfile
+
+      - name: Instalar navegador Chromium de Playwright
+        run: pnpm --filter web exec playwright install --with-deps chromium
+
+      - name: Aplicar migraciones
+        run: pnpm --filter api exec prisma migrate deploy
+
+      - name: Sembrar datos de prueba (usuarios por rol)
+        run: pnpm --filter api db:seed
+
+      - name: Ejecutar suite E2E
+        run: pnpm --filter web exec playwright test
+
+      - name: Subir resultados en caso de fallo
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-test-results
+          path: apps/web/test-results/
+          retention-days: 7

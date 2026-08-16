@@ -1,0 +1,34 @@
+# Dependencias
+node_modules/
+
+# Builds
+dist/
+build/
+apps/mobile/.expo/
+apps/mobile/web-build/
+apps/mobile/ios/
+apps/mobile/android/
+
+# Entorno (nunca versionar reales, sí sus ejemplos)
+.env
+.env.*
+!.env.example
+
+# Credenciales iniciales en texto plano (nunca versionar)
+docs/CREDENCIALES-INICIALES.md
+
+# Logs y caché
+*.log
+npm-debug.log*
+*.tsbuildinfo
+coverage/
+
+# Playwright
+test-results/
+playwright-report/
+blob-report/
+
+# Editor / SO
+.DS_Store
+.idea/
+*.swp

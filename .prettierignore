@@ -1,0 +1,15 @@
+node_modules
+**/node_modules
+dist
+**/dist
+build
+**/build
+.expo
+**/.expo
+coverage
+**/coverage
+pnpm-lock.yaml
+
+# Documentos de contrato (no reformatear)
+AGENTS.md
+00-INFORME-TECNICO.md

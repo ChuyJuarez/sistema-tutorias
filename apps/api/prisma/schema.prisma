@@ -1,0 +1,294 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                  String    @id @default(cuid())
+  email               String    @unique
+  passwordHash        String
+  nombre              String
+  apellidos           String
+  activo              Boolean   @default(true)
+  debeCambiarPassword Boolean   @default(false)
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  roles                  UserRole[]
+  carrerasCoordinadas    Carrera[]         @relation("CarreraCoordinador")
+  alumno                 Alumno?           @relation("AlumnoUser")
+  tutorados              Alumno[]          @relation("AlumnoTutor")
+  tutor                  Tutor?            @relation("TutorUser")
+  resetsRecibidos        PasswordResetLog[] @relation("PasswordResetLogObjetivo")
+  resetsEjecutados       PasswordResetLog[] @relation("PasswordResetLogEjecutor")
+  sesionesTutoria        SesionTutoria[]   @relation("SesionTutor")
+  historialesRegistrados HistorialAlumno[] @relation("HistorialRegistradoPor")
+  accesosHistorial       HistorialAccesoLog[] @relation("HistorialAccesoUsuario")
+  eventosCreados         Evento[]          @relation("EventoCreador")
+  asistenciasRegistradas AsistenciaEvento[] @relation("AsistenciaRegistradaPor")
+  encuestasCreadas       Encuesta[]        @relation("EncuestaCreador")
+
+  @@map("users")
+}
+
+model Role {
+  id          String           @id @default(cuid())
+  nombre      String           @unique
+  descripcion String?
+  permissions RolePermission[]
+  users       UserRole[]
+
+  @@map("roles")
+}
+
+model Permission {
+  id          String           @id @default(cuid())
+  recurso     String
+  accion      String
+  descripcion String
+  roles       RolePermission[]
+
+  @@unique([recurso, accion])
+  @@map("permissions")
+}
+
+model RolePermission {
+  id           String     @id @default(cuid())
+  roleId       String
+  permissionId String
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@unique([roleId, permissionId])
+  @@map("role_permissions")
+}
+
+model UserRole {
+  id     String @id @default(cuid())
+  userId String
+  roleId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role   Role   @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, roleId])
+  @@map("user_roles")
+}
+
+model Carrera {
+  id                String    @id @default(cuid())
+  nombre            String    @unique
+  facultad          String
+  activa            Boolean   @default(true)
+  coordinadorUserId String?
+  coordinador       User?     @relation("CarreraCoordinador", fields: [coordinadorUserId], references: [id])
+  alumnos           Alumno[]
+  tutores           Tutor[]
+  eventos           Evento[]  @relation("EventoCarrera")
+  encuestas         Encuesta[] @relation("EncuestaCarrera")
+
+  @@map("carreras")
+}
+
+model Alumno {
+  id          String  @id @default(cuid())
+  userId      String  @unique
+  carreraId   String
+  matricula   String  @unique
+  semestre    Int
+  estado      String  @default("activo") // activo | baja | egresado
+  tutorUserId String?
+  qrUuid      String  @unique
+  user        User    @relation("AlumnoUser", fields: [userId], references: [id])
+  carrera     Carrera @relation(fields: [carreraId], references: [id])
+  tutor       User?   @relation("AlumnoTutor", fields: [tutorUserId], references: [id])
+  sesiones    SesionTutoria[]
+  historial   HistorialAlumno[]
+  asistencias AsistenciaEvento[]
+  respuestasEncuesta RespuestaEncuesta[]
+
+  @@index([carreraId])
+  @@index([estado])
+  @@map("alumnos")
+}
+
+model HistorialAlumno {
+  id                    String    @id @default(cuid())
+  alumnoId              String
+  tipo                  String // academico | psicologico | conducta | otro
+  fecha                 DateTime
+  descripcion           String
+  descripcionEncriptada Boolean   @default(false)
+  registradoPorUserId   String
+  nivelConfidencialidad String    @default("normal") // normal | alto
+  createdAt             DateTime  @default(now())
+
+  alumno            Alumno               @relation(fields: [alumnoId], references: [id], onDelete: Cascade)
+  registradoPor     User                 @relation("HistorialRegistradoPor", fields: [registradoPorUserId], references: [id])
+  accesos           HistorialAccesoLog[]
+
+  @@index([alumnoId])
+  @@index([tipo])
+  @@map("historial_alumno")
+}
+
+model HistorialAccesoLog {
+  id          String         @id @default(cuid())
+  historialId String
+  userId      String
+  fecha       DateTime       @default(now())
+  accion      String // ver | crear | editar
+
+  historial HistorialAlumno @relation(fields: [historialId], references: [id], onDelete: Cascade)
+  user      User            @relation("HistorialAccesoUsuario", fields: [userId], references: [id])
+
+  @@index([historialId])
+  @@map("historial_acceso_log")
+}
+
+model Evento {
+  id              String    @id @default(cuid())
+  nombre          String
+  tipo            String // deportivo | academico | cultural
+  carreraId       String?
+  fechaInicio     DateTime
+  fechaFin        DateTime
+  horasOtorgadas  Float
+  activo          Boolean   @default(true)
+  creadoPorUserId String
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  carrera     Carrera?          @relation("EventoCarrera", fields: [carreraId], references: [id])
+  creadoPor   User              @relation("EventoCreador", fields: [creadoPorUserId], references: [id])
+  asistencias AsistenciaEvento[]
+
+  @@index([tipo])
+  @@map("eventos")
+}
+
+model AsistenciaEvento {
+  id                  String   @id @default(cuid())
+  eventoId            String
+  alumnoId            String
+  fechaHoraLocal      DateTime
+  fechaHoraServidor   DateTime @default(now())
+  registradoPorUserId String
+  origen              String   @default("online") // online | sync_offline
+  syncUuid            String
+
+  evento        Evento @relation(fields: [eventoId], references: [id], onDelete: Cascade)
+  alumno        Alumno @relation(fields: [alumnoId], references: [id], onDelete: Cascade)
+  registradoPor User   @relation("AsistenciaRegistradaPor", fields: [registradoPorUserId], references: [id])
+
+  @@unique([eventoId, alumnoId, syncUuid])
+  @@index([eventoId])
+  @@index([alumnoId])
+  @@map("asistencias_evento")
+}
+
+model Configuracion {
+  id        String   @id @default(cuid())
+  clave     String   @unique
+  valorJson String
+  updatedAt DateTime @updatedAt
+
+  @@map("configuraciones")
+}
+
+model Encuesta {
+  id              String   @id @default(cuid())
+  titulo          String
+  descripcion     String
+  schemaJson      String
+  alcance         String   @default("facultad") // facultad | carrera
+  carreraId       String?
+  activa          Boolean  @default(true)
+  fechaInicio     DateTime
+  fechaFin        DateTime
+  creadaPorUserId String
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  carrera    Carrera?            @relation("EncuestaCarrera", fields: [carreraId], references: [id])
+  creadaPor  User                @relation("EncuestaCreador", fields: [creadaPorUserId], references: [id])
+  respuestas RespuestaEncuesta[]
+
+  @@index([alcance])
+  @@index([activa])
+  @@map("encuestas")
+}
+
+model RespuestaEncuesta {
+  id             String   @id @default(cuid())
+  encuestaId     String
+  alumnoId       String
+  respuestasJson String
+  fecha          DateTime @default(now())
+
+  encuesta Encuesta @relation(fields: [encuestaId], references: [id], onDelete: Cascade)
+  alumno   Alumno   @relation(fields: [alumnoId], references: [id], onDelete: Cascade)
+
+  @@unique([encuestaId, alumnoId])
+  @@index([alumnoId])
+  @@map("respuestas_encuesta")
+}
+
+model SesionTutoria {
+  id               String    @id @default(cuid())
+  alumnoId         String
+  tutorId          String
+  fecha            DateTime
+  modalidad        String    @default("presencial") // presencial | virtual
+  motivo           String
+  notas            String
+  planSeguimiento  String
+  proximaCitaFecha DateTime?
+  createdAt        DateTime  @default(now())
+
+  alumno           Alumno    @relation(fields: [alumnoId], references: [id], onDelete: Cascade)
+  tutor            User      @relation("SesionTutor", fields: [tutorId], references: [id])
+
+  @@index([alumnoId])
+  @@index([tutorId])
+  @@index([fecha])
+  @@map("sesiones_tutoria")
+}
+
+model Tutor {
+  id        String  @id @default(cuid())
+  userId    String  @unique
+  carreraId String
+  user      User    @relation("TutorUser", fields: [userId], references: [id])
+  carrera   Carrera @relation(fields: [carreraId], references: [id])
+
+  @@map("tutores")
+}
+
+model PeriodoAcademico {
+  id                      String   @id @default(cuid())
+  nombre                  String   @unique
+  fechaInicio             DateTime
+  fechaFin                DateTime
+  estado                  String   @default("planeado") // planeado | activo | cerrado
+  avanceSemestreEjecutado Boolean  @default(false)
+  createdAt               DateTime @default(now())
+  updatedAt               DateTime @updatedAt
+
+  @@map("periodos_academicos")
+}
+
+model PasswordResetLog {
+  id           String   @id @default(cuid())
+  userId       String
+  ejecutadoPor String
+  fecha        DateTime @default(now())
+  usuario      User     @relation("PasswordResetLogObjetivo", fields: [userId], references: [id])
+  ejecutor     User     @relation("PasswordResetLogEjecutor", fields: [ejecutadoPor], references: [id])
+
+  @@index([userId])
+  @@map("password_reset_log")
+}

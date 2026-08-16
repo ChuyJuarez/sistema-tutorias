@@ -1,0 +1,33 @@
+# Dockerfile de producción para apps/api (multi-stage).
+# Nota: las migraciones se aplican con `prisma migrate deploy` (servicio `migrate`
+# en docker-compose.prod.yml) antes de arrancar el contenedor de la API.
+
+FROM node:20-alpine AS base
+RUN corepack enable
+RUN apk add --no-cache openssl
+WORKDIR /app
+
+COPY . .
+
+# Instala dependencias (incluye devDeps: el CLI de Prisma se usa para migraciones).
+RUN pnpm install --frozen-lockfile
+
+# Genera el cliente Prisma con un DATABASE_URL dummy (solo para generar tipos).
+ENV DATABASE_URL="postgresql://dummy:dummy@localhost:5432/dummy"
+RUN pnpm --filter api prisma:generate
+
+# Compila el backend a dist/.
+RUN pnpm --filter api build
+
+FROM node:20-alpine AS runner
+RUN corepack enable
+RUN apk add --no-cache openssl
+WORKDIR /app
+
+# Copia el workspace completo (node_modules, dist, prisma, config de migraciones).
+COPY --from=base /app /app
+
+ENV NODE_ENV=production
+WORKDIR /app/apps/api
+EXPOSE 3000
+CMD ["node", "dist/index.js"]

@@ -13,6 +13,7 @@ import {
 import { useAuthStore } from '../store/auth';
 import { Alerta, btnPrimario, btnSecundario, Campo, inputCls, Modal } from '../components/ui';
 import HistorialModal from '../components/HistorialModal';
+import CalificacionesModal from '../components/CalificacionesModal';
 
 export default function AlumnosPage() {
   const queryClient = useQueryClient();
@@ -26,6 +27,7 @@ export default function AlumnosPage() {
   const [editando, setEditando] = useState<AlumnoDetail | null>(null);
   const [asignando, setAsignando] = useState<AlumnoDetail | null>(null);
   const [historialDe, setHistorialDe] = useState<AlumnoDetail | null>(null);
+  const [calificacionesDe, setCalificacionesDe] = useState<AlumnoDetail | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [form, setForm] = useState({
     nombre: '',
@@ -183,9 +185,9 @@ export default function AlumnosPage() {
         </select>
       </div>
 
-      <div className="mt-4 overflow-x-auto rounded-lg border border-slate-800">
+      <div className="mt-4 overflow-x-auto rounded-lg border border-line">
         <table className="w-full text-sm">
-          <thead className="bg-slate-900 text-left text-slate-400">
+          <thead className="bg-elevated text-left text-subtle">
             <tr>
               <th className="px-4 py-3">Matrícula</th>
               <th className="px-4 py-3">Nombre</th>
@@ -197,10 +199,10 @@ export default function AlumnosPage() {
               <th className="px-4 py-3">Acciones</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-800">
+          <tbody className="divide-y divide-line">
             {isLoading && (
               <tr>
-                <td className="px-4 py-3 text-slate-500" colSpan={8}>
+                <td className="px-4 py-3 text-muted" colSpan={8}>
                   Cargando…
                 </td>
               </tr>
@@ -211,46 +213,52 @@ export default function AlumnosPage() {
                 <td className="px-4 py-3">
                   {a.user.nombre} {a.user.apellidos}
                 </td>
-                <td className="px-4 py-3 text-slate-400">{a.carrera.nombre}</td>
-                <td className="px-4 py-3 text-slate-400">{a.semestre}</td>
+                <td className="px-4 py-3 text-subtle">{a.carrera.nombre}</td>
+                <td className="px-4 py-3 text-subtle">{a.semestre}</td>
                 <td className="px-4 py-3">
                   <span
-                    className={`rounded px-2 py-0.5 text-xs ${
+                    className={`badge ${
                       a.estado === 'activo'
-                        ? 'bg-emerald-900/50 text-emerald-300'
+                        ? 'badge-success'
                         : a.estado === 'baja'
-                          ? 'bg-red-900/50 text-red-300'
-                          : 'bg-slate-800 text-slate-400'
+                          ? 'badge-danger'
+                          : 'badge-neutral'
                     }`}
                   >
                     {a.estado}
                   </span>
                 </td>
-                <td className="px-4 py-3 text-slate-400">
+                <td className="px-4 py-3 text-subtle">
                   {a.tutor ? `${a.tutor.nombre} ${a.tutor.apellidos}` : '—'}
                 </td>
                 <td className="px-4 py-3">
-                  <code className="text-xs text-slate-500">{a.qrUuid.slice(0, 8)}…</code>
+                  <code className="text-xs text-muted">{a.qrUuid.slice(0, 8)}…</code>
                 </td>
                 <td className="px-4 py-3">
                   <div className="flex flex-wrap gap-2">
                     <button
-                      className="rounded bg-slate-800 px-2 py-1 text-xs text-slate-200 hover:bg-slate-700"
+                      className="rounded bg-elevated px-2 py-1 text-xs text-fg hover:bg-hover"
                       onClick={() => abrirEdicion(a)}
                     >
                       Editar
                     </button>
                     <button
-                      className="rounded bg-slate-800 px-2 py-1 text-xs text-slate-200 hover:bg-slate-700"
+                      className="rounded bg-elevated px-2 py-1 text-xs text-fg hover:bg-hover"
                       onClick={() => abrirAsignar(a)}
                     >
                       Asignar tutor
                     </button>
                     <button
-                      className="rounded bg-slate-800 px-2 py-1 text-xs text-slate-200 hover:bg-slate-700"
+                      className="rounded bg-elevated px-2 py-1 text-xs text-fg hover:bg-hover"
                       onClick={() => setHistorialDe(a)}
                     >
                       Historial
+                    </button>
+                    <button
+                      className="rounded bg-elevated px-2 py-1 text-xs text-fg hover:bg-hover"
+                      onClick={() => setCalificacionesDe(a)}
+                    >
+                      Calificaciones
                     </button>
                   </div>
                 </td>
@@ -261,7 +269,7 @@ export default function AlumnosPage() {
       </div>
 
       {alumnos && (
-        <div className="mt-4 flex items-center gap-3 text-sm text-slate-400">
+        <div className="mt-4 flex items-center gap-3 text-sm text-subtle">
           <button
             className={btnSecundario}
             disabled={page <= 1}
@@ -367,7 +375,7 @@ export default function AlumnosPage() {
               </select>
             </Campo>
             {esAdmin && (
-              <div className="rounded border border-slate-700 bg-slate-950 p-3">
+              <div className="rounded border border-line-strong bg-bg p-3">
                 <Campo label="Semestre (solo Admin, requiere edición manual explícita)">
                   <input
                     type="number"
@@ -378,7 +386,7 @@ export default function AlumnosPage() {
                     onChange={(e) => setForm({ ...form, semestre: e.target.value })}
                   />
                 </Campo>
-                <label className="mt-2 flex items-center gap-2 text-sm text-slate-300">
+                <label className="mt-2 flex items-center gap-2 text-sm text-fg">
                   <input
                     type="checkbox"
                     checked={form.permitirEdicionManualSemestre}
@@ -446,6 +454,15 @@ export default function AlumnosPage() {
           alumnoId={historialDe.id}
           alumnoNombre={`${historialDe.user.nombre} ${historialDe.user.apellidos}`}
           onClose={() => setHistorialDe(null)}
+        />
+      )}
+
+      {calificacionesDe && (
+        <CalificacionesModal
+          alumnoId={calificacionesDe.id}
+          alumnoNombre={`${calificacionesDe.user.nombre} ${calificacionesDe.user.apellidos}`}
+          carreraId={calificacionesDe.carreraId}
+          onClose={() => setCalificacionesDe(null)}
         />
       )}
     </div>

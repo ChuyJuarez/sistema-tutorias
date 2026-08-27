@@ -4,6 +4,7 @@ import { APP_NAME, obtenerRolPrincipal } from '@sistema-tutorias/shared';
 
 import { apiLogout } from './lib/api';
 import { useAuthStore } from './store/auth';
+import ThemeToggle from './components/ThemeToggle';
 
 export interface NavItem {
   to: string;
@@ -37,11 +38,18 @@ export function RoleLayout({ nav }: { nav: NavItem[] }) {
   };
 
   return (
-    <div className="flex min-h-screen bg-slate-950 text-slate-100">
-      <aside className="flex w-60 shrink-0 flex-col border-r border-slate-800 bg-slate-900 p-5">
-        <h2 className="text-sm font-bold uppercase tracking-wide text-slate-400">{APP_NAME}</h2>
-        <p className="mt-1 text-xs text-slate-500">{etiquetaRol}</p>
-        <nav className="mt-6 flex flex-1 flex-col gap-1 text-sm">
+    <div className="flex min-h-screen bg-bg text-fg">
+      <aside className="flex w-60 shrink-0 flex-col border-r border-white/10 bg-nav p-5">
+        <div className="border-b border-white/10 pb-3">
+          <h2 className="text-sm font-bold uppercase leading-tight tracking-wide text-white/90">
+            {APP_NAME}
+          </h2>
+          <p className="mt-1 text-xs text-lavender">{etiquetaRol}</p>
+          <div className="mt-3">
+            <ThemeToggle />
+          </div>
+        </div>
+        <nav className="mt-4 flex flex-1 flex-col gap-1 text-sm">
           {nav.map((item) => (
             <NavLink
               key={item.to}
@@ -49,7 +57,9 @@ export function RoleLayout({ nav }: { nav: NavItem[] }) {
               end={item.end}
               className={({ isActive }) =>
                 `rounded px-3 py-2 ${
-                  isActive ? 'bg-slate-800 text-white' : 'text-slate-300 hover:bg-slate-800/60'
+                  isActive
+                    ? 'bg-nav-active text-white'
+                    : 'text-white/75 hover:bg-white/10 hover:text-white'
                 }`
               }
             >
@@ -57,7 +67,7 @@ export function RoleLayout({ nav }: { nav: NavItem[] }) {
             </NavLink>
           ))}
         </nav>
-        <div className="mt-8 border-t border-slate-800 pt-4 text-xs text-slate-500">
+        <div className="mt-8 border-t border-white/15 pt-4 text-xs text-white/60">
           <p>
             {user?.nombre} {user?.apellidos}
           </p>
@@ -65,12 +75,12 @@ export function RoleLayout({ nav }: { nav: NavItem[] }) {
         </div>
         <button
           onClick={handleLogout}
-          className="mt-4 w-full rounded bg-slate-800 px-3 py-2 text-xs text-slate-300 hover:bg-slate-700"
+          className="mt-4 w-full rounded bg-white/10 px-3 py-2 text-xs text-white hover:bg-white/20"
         >
           Cerrar sesión
         </button>
       </aside>
-      <main className="min-w-0 flex-1 overflow-auto p-8">
+      <main className="min-w-0 flex-1 overflow-auto p-6 sm:p-8">
         <Outlet />
       </main>
     </div>

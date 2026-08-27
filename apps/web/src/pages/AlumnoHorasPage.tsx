@@ -19,16 +19,16 @@ export default function AlumnoHorasPage() {
   });
 
   if (alumnoId === '') {
-    return <p className="text-slate-400">No tienes un perfil de alumno asociado.</p>;
+    return <p className="text-subtle">No tienes un perfil de alumno asociado.</p>;
   }
 
   return (
     <div className="max-w-xl">
       <h1 className="text-2xl font-bold">Horas extracurriculares</h1>
-      {isLoading && <p className="mt-4 text-slate-400">Cargando…</p>}
-      <div className="mt-6 overflow-hidden rounded-lg border border-slate-800">
+      {isLoading && <p className="mt-4 text-subtle">Cargando…</p>}
+      <div className="mt-6 overflow-hidden rounded-lg border border-line">
         <table className="w-full text-sm">
-          <thead className="bg-slate-900 text-left text-slate-400">
+          <thead className="bg-elevated text-left text-subtle">
             <tr>
               <th className="px-4 py-3">Tipo</th>
               <th className="px-4 py-3">Horas acumuladas</th>
@@ -36,21 +36,21 @@ export default function AlumnoHorasPage() {
               <th className="px-4 py-3">Horas aplicadas</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-800">
+          <tbody className="divide-y divide-line">
             {data?.porTipo.map((p) => (
               <tr key={p.tipo}>
                 <td className="px-4 py-3">{ETIQUETA_TIPO[p.tipo] ?? p.tipo}</td>
-                <td className="px-4 py-3 text-slate-300">{p.horas}</td>
-                <td className="px-4 py-3 text-slate-400">{p.tope ?? 'Sin tope'}</td>
-                <td className="px-4 py-3 text-emerald-300">{p.horasAplicadas}</td>
+                <td className="px-4 py-3 text-fg">{p.horas}</td>
+                <td className="px-4 py-3 text-subtle">{p.tope ?? 'Sin tope'}</td>
+                <td className="px-4 py-3 text-success">{p.horasAplicadas}</td>
               </tr>
             ))}
           </tbody>
-          <tfoot className="bg-slate-900">
+          <tfoot className="bg-surface">
             <tr>
               <td className="px-4 py-3 font-semibold">Total aplicado</td>
               <td className="px-4 py-3" colSpan={3}>
-                <span className="font-semibold text-emerald-300">{data?.total ?? 0}</span>
+                <span className="font-semibold text-success">{data?.total ?? 0}</span>
               </td>
             </tr>
           </tfoot>

@@ -3,6 +3,7 @@ import type {
   AlumnoSinSesionInfo,
   AsistenciaResultado,
   AuthMeResponse,
+  CalificacionInfo,
   CarreraInfo,
   ChangePasswordInput,
   DashboardAlumno,
@@ -10,17 +11,22 @@ import type {
   DashboardTutor,
   EncuestaInfo,
   EventoInfo,
+  FiltrosExportacionCalificaciones,
   HistorialAccesoLogInfo,
   HistorialAlumnoInfo,
   HorasExtracurriculares,
   IndicadoresSocioeconomicos,
   LoginInput,
   LoginResponse,
+  MateriaInfo,
+  OcurrenciaEvento,
   PaginatedResponse,
   PeriodoAcademicoInfo,
   RefreshResponse,
+  ReporteCalificaciones,
   RespuestaDetalle,
   ResultadoImportacion,
+  ResultadoImportacionCalificaciones,
   ResultadosEncuesta,
   SesionTutoriaInfo,
   SesionesPorTutor,
@@ -491,6 +497,17 @@ export function apiDesactivarEvento(id: string): Promise<EventoInfo> {
   return apiFetch<EventoInfo>(`/eventos/${id}/desactivar`, { method: 'POST' });
 }
 
+export function apiOcurrenciasEvento(
+  id: string,
+  params: { desde?: string; hasta?: string } = {},
+): Promise<OcurrenciaEvento[]> {
+  const qs = new URLSearchParams();
+  if (params.desde) qs.set('desde', params.desde);
+  if (params.hasta) qs.set('hasta', params.hasta);
+  const q = qs.toString();
+  return apiFetch<OcurrenciaEvento[]>(`/eventos/${id}/ocurrencias${q ? `?${q}` : ''}`);
+}
+
 export function apiRegistrarAsistencia(
   eventoId: string,
   body: { qrUuid: string; syncUuid: string; fechaHoraLocal: string },
@@ -601,4 +618,114 @@ export function apiDashboardAlumno(): Promise<DashboardAlumno> {
 
 export function apiExportReporte(path: string, filename: string): Promise<void> {
   return apiDownload(path, filename);
+}
+
+// ---------- Materias ----------
+
+export function apiListMaterias(
+  carreraId: string,
+  params: { q?: string; activa?: 'true' | 'false' } = {},
+): Promise<MateriaInfo[]> {
+  const qs = new URLSearchParams();
+  if (params.q) qs.set('q', params.q);
+  if (params.activa) qs.set('activa', params.activa);
+  const q = qs.toString();
+  return apiFetch<MateriaInfo[]>(`/carreras/${carreraId}/materias${q ? `?${q}` : ''}`);
+}
+
+export function apiCrearMateria(
+  carreraId: string,
+  body: { nombre: string; nombreMaestroEncargado?: string | null },
+): Promise<MateriaInfo> {
+  return apiFetch<MateriaInfo>(`/carreras/${carreraId}/materias`, {
+    method: 'POST',
+    body: JSON.stringify(body),
+  });
+}
+
+export function apiEditarMateria(
+  carreraId: string,
+  materiaId: string,
+  body: { nombre?: string; nombreMaestroEncargado?: string | null; activa?: boolean },
+): Promise<MateriaInfo> {
+  return apiFetch<MateriaInfo>(`/carreras/${carreraId}/materias/${materiaId}`, {
+    method: 'PATCH',
+    body: JSON.stringify(body),
+  });
+}
+
+export function apiEliminarMateria(carreraId: string, materiaId: string): Promise<void> {
+  return apiFetch<void>(`/carreras/${carreraId}/materias/${materiaId}`, { method: 'DELETE' });
+}
+
+// ---------- Calificaciones ----------
+
+export function apiHistorialCalificaciones(
+  alumnoId: string,
+): Promise<PaginatedResponse<CalificacionInfo>> {
+  return apiFetch<PaginatedResponse<CalificacionInfo>>(
+    `/alumnos/${alumnoId}/calificaciones?pageSize=200`,
+  );
+}
+
+export function apiUpsertCalificacion(
+  alumnoId: string,
+  body: { materiaId: string; periodoAcademicoId: string; valor: number; fecha?: string },
+): Promise<CalificacionInfo> {
+  return apiFetch<CalificacionInfo>(`/alumnos/${alumnoId}/calificaciones`, {
+    method: 'POST',
+    body: JSON.stringify(body),
+  });
+}
+
+export function apiEditarCalificacion(
+  alumnoId: string,
+  calificacionId: string,
+  body: { materiaId?: string; periodoAcademicoId?: string; valor?: number; fecha?: string },
+): Promise<CalificacionInfo> {
+  return apiFetch<CalificacionInfo>(`/alumnos/${alumnoId}/calificaciones/${calificacionId}`, {
+    method: 'PATCH',
+    body: JSON.stringify(body),
+  });
+}
+
+export function apiReporteCalificaciones(alumnoId: string): Promise<ReporteCalificaciones> {
+  return apiFetch<ReporteCalificaciones>(`/alumnos/${alumnoId}/reporte-calificaciones`);
+}
+
+export function apiDescargarPlantillaCalificaciones(): Promise<void> {
+  return apiDownload(
+    '/alumnos/plantilla-importacion-calificaciones',
+    'plantilla-importacion-calificaciones.xlsx',
+  );
+}
+
+export function apiImportarCalificaciones(file: File): Promise<ResultadoImportacionCalificaciones> {
+  const token = useAuthStore.getState().accessToken;
+  const form = new FormData();
+  form.append('archivo', file);
+  return fetch(`${API_URL}/calificaciones/importar`, {
+    method: 'POST',
+    credentials: 'include',
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+    body: form,
+  }).then(async (res) => {
+    if (!res.ok) {
+      throw new ApiError(res.status, await readError(res));
+    }
+    return (await res.json()) as ResultadoImportacionCalificaciones;
+  });
+}
+
+export function apiExportarCalificaciones(
+  filtros: FiltrosExportacionCalificaciones,
+): Promise<void> {
+  const qs = new URLSearchParams();
+  if (filtros.carrera) qs.set('carrera', filtros.carrera);
+  if (filtros.materia) qs.set('materia', filtros.materia);
+  if (filtros.periodoAcademico) qs.set('periodoAcademico', filtros.periodoAcademico);
+  if (filtros.matricula) qs.set('matricula', filtros.matricula);
+  if (filtros.alumno) qs.set('alumno', filtros.alumno);
+  const q = qs.toString();
+  return apiDownload(`/calificaciones/exportar${q ? `?${q}` : ''}`, 'calificaciones.xlsx');
 }

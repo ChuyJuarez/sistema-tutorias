@@ -7,9 +7,9 @@ import { btnPrimario, btnSecundario, inputCls } from '../components/ui';
 
 function Tarjeta({ etiqueta, valor }: { etiqueta: string; valor: number | string }) {
   return (
-    <div className="rounded-lg border border-slate-800 bg-slate-900 p-4">
-      <p className="text-xs uppercase tracking-wide text-slate-500">{etiqueta}</p>
-      <p className="mt-1 text-2xl font-bold text-slate-100">{valor}</p>
+    <div className="rounded-lg border border-line bg-surface p-4">
+      <p className="text-xs uppercase tracking-wide text-muted">{etiqueta}</p>
+      <p className="mt-1 text-2xl font-bold text-fg">{valor}</p>
     </div>
   );
 }
@@ -18,11 +18,11 @@ function Barra({ etiqueta, valor, max }: { etiqueta: string; valor: number; max:
   const pct = max > 0 ? Math.round((valor / max) * 100) : 0;
   return (
     <div className="flex items-center gap-2">
-      <span className="w-56 truncate text-xs text-slate-300">{etiqueta}</span>
-      <div className="h-4 flex-1 overflow-hidden rounded bg-slate-800">
-        <div className="h-4 rounded bg-emerald-600" style={{ width: `${pct}%` }} />
+      <span className="w-56 truncate text-xs text-fg">{etiqueta}</span>
+      <div className="h-4 flex-1 overflow-hidden rounded bg-elevated">
+        <div className="h-4 rounded bg-accent" style={{ width: `${pct}%` }} />
       </div>
-      <span className="w-12 text-right text-xs text-slate-400">{valor}</span>
+      <span className="w-12 text-right text-xs text-subtle">{valor}</span>
     </div>
   );
 }
@@ -84,8 +84,8 @@ export default function DashboardGlobalPage() {
       </div>
 
       <div className="mt-8 grid gap-6 lg:grid-cols-2">
-        <section className="rounded-lg border border-slate-800 bg-slate-900 p-5">
-          <h2 className="text-sm font-semibold text-slate-300">Alumnos por carrera</h2>
+        <section className="rounded-lg border border-line bg-surface p-5">
+          <h2 className="text-sm font-semibold text-fg">Alumnos por carrera</h2>
           <div className="mt-3 space-y-2">
             {data?.alumnosPorCarrera.map((a) => (
               <Barra
@@ -96,13 +96,13 @@ export default function DashboardGlobalPage() {
               />
             ))}
             {data?.alumnosPorCarrera.length === 0 && (
-              <p className="text-sm text-slate-500">Sin datos.</p>
+              <p className="text-sm text-muted">Sin datos.</p>
             )}
           </div>
         </section>
 
-        <section className="rounded-lg border border-slate-800 bg-slate-900 p-5">
-          <h2 className="text-sm font-semibold text-slate-300">
+        <section className="rounded-lg border border-line bg-surface p-5">
+          <h2 className="text-sm font-semibold text-fg">
             Avance de encuestas socioeconómicas
           </h2>
           <div className="mt-3 space-y-2">
@@ -115,14 +115,14 @@ export default function DashboardGlobalPage() {
               />
             ))}
             {data?.avanceEncuestas.length === 0 && (
-              <p className="text-sm text-slate-500">Sin encuestas.</p>
+              <p className="text-sm text-muted">Sin encuestas.</p>
             )}
           </div>
         </section>
       </div>
 
-      <section className="mt-8 rounded-lg border border-slate-800 bg-slate-900 p-5">
-        <h2 className="text-sm font-semibold text-slate-300">Exportaciones</h2>
+      <section className="mt-8 rounded-lg border border-line bg-surface p-5">
+        <h2 className="text-sm font-semibold text-fg">Exportaciones</h2>
         <div className="mt-3 flex flex-wrap gap-2">
           <button
             className={btnPrimario}

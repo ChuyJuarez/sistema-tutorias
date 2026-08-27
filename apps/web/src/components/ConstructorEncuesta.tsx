@@ -186,23 +186,23 @@ export default function ConstructorEncuesta({
         </Campo>
       </div>
 
-      <div className="rounded-lg border border-slate-700 bg-slate-950 p-4">
-        <h3 className="text-sm font-semibold text-slate-300">Preguntas ({preguntas.length})</h3>
+      <div className="rounded-lg border border-line-strong bg-bg p-4">
+        <h3 className="text-sm font-semibold text-fg">Preguntas ({preguntas.length})</h3>
         <div className="mt-3 space-y-2">
           {preguntas.map((p) => (
             <div
               key={p.id}
-              className="rounded border border-slate-800 bg-slate-900 px-3 py-2 text-sm"
+              className="rounded border border-line bg-surface px-3 py-2 text-sm"
             >
-              <span className="text-slate-200">{p.titulo}</span>
-              <span className="ml-2 text-xs text-slate-500">
+              <span className="text-fg">{p.titulo}</span>
+              <span className="ml-2 text-xs text-muted">
                 [{p.tipo}]{p.requerida ? ' *' : ''}
               </span>
             </div>
           ))}
         </div>
 
-        <div className="mt-3 rounded border border-slate-800 p-3">
+        <div className="mt-3 rounded border border-line p-3">
           <div className="grid grid-cols-[1fr_auto_auto] items-end gap-2">
             <Campo label="Título de la nueva pregunta">
               <input
@@ -224,7 +224,7 @@ export default function ConstructorEncuesta({
                 ))}
               </select>
             </Campo>
-            <label className="flex items-center gap-1 pb-2 text-xs text-slate-300">
+            <label className="flex items-center gap-1 pb-2 text-xs text-fg">
               <input
                 type="checkbox"
                 checked={borrador.requerida}
@@ -279,7 +279,7 @@ export default function ConstructorEncuesta({
         </div>
       </div>
 
-      {error && <p className="text-sm text-red-400">{error}</p>}
+      {error && <p className="text-sm text-danger">{error}</p>}
 
       <div className="flex justify-end gap-2">
         <button type="button" className={btnSecundario} onClick={onCancel}>

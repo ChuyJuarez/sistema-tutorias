@@ -61,8 +61,28 @@ Verificación:
 ```bash
 docker compose -f docker-compose.prod.yml ps          # todos "healthy"
 curl http://localhost:3000/health                      # {"status":"ok","db":"connected"}
-curl -I http://localhost:8081/                         # HTTP/1.1 200 (SPA)
+curl -I http://localhost:8080/                         # HTTP/1.1 200 (SPA)
 ```
+
+> **Puertos**: por convención el API se expone en el **3000** y el web en el **8080**
+> (`API_PORT` / `WEB_PORT` en `.env`). El bundle del web embebe `PUBLIC_API_URL` (la URL
+> pública del API), así que si cambias el dominio o el puerto hay que reconstruir la imagen
+> `web` (ver §6.3).
+
+### 3.2.1 Migraciones de versiones nuevas
+
+Las migraciones de todas las fases (incluidas las de Fases 11 a 13: materias/calificaciones,
+`fecha` y el índice único de una asistencia por día en eventos recurrentes) se aplican solas
+por el servicio `migrate` (`prisma migrate deploy`) antes de arrancar la API. **No hay que
+ejecutar ningún paso manual**: basta con reconstruir e incluir las nuevas migraciones, que ya
+viajan dentro de la imagen (`apps/api/prisma/migrations`).
+
+- Ninguna de las fases recientes agregó variables de entorno nuevas; el `.env` de §3.1 sigue
+  siendo suficiente.
+- En eventos recurrentes no hace falta configurar nada adicional: el rango `fechaInicio`/`
+  fechaFin` y los días de la semana se gestionan desde la interfaz web.
+- La migración de `fecha` rellena automáticamente los registros de asistencia existentes desde
+  `fechaHoraLocal`; no cambia datos previos de eventos no recurrentes.
 
 ### 3.3 Crear el administrador inicial
 

@@ -13,6 +13,7 @@ import { rateLimit as rateLimitGlobal } from './middlewares/rate-limit';
 import { sanitizarEntrada } from './middlewares/sanitizar-entrada';
 import { alumnosRouter } from './modules/alumnos/alumnos.routes';
 import { authRouter } from './modules/auth/auth.routes';
+import { calificacionesRouter } from './modules/calificaciones/calificaciones.routes';
 import { carrerasRouter } from './modules/carreras/carreras.routes';
 import { configuracionRouter } from './modules/configuracion/configuracion.routes';
 import { dashboardsRouter } from './modules/dashboards/dashboards.routes';
@@ -75,6 +76,7 @@ app.get('/health', async (_req, res) => {
 });
 
 app.use('/auth', authRouter);
+app.use('/calificaciones', calificacionesRouter);
 app.use('/carreras', carrerasRouter);
 app.use('/usuarios', usuariosRouter);
 app.use('/alumnos', alumnosRouter);

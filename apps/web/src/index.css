@@ -1,1 +1,212 @@
 @import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ==========================================================================
+   Sistema de diseño — Facultad de Ciencias (UABJO)
+   Paleta base extraída del logo institucional (ver /docs/DISENO.md).
+   Los tokens se definen en :root (modo claro) y se sobreescriben en .dark.
+   ========================================================================== */
+
+:root {
+  /* Marcas (idénticas en ambos modos) */
+  --brand-navy: #14143c;
+  --brand-navy-deep: #0a0a28;
+  --brand-lavender: #c0c1d5;
+  --brand-accent: #4a4a8c;
+
+  color-scheme: light;
+
+  /* Fondos */
+  --bg: #f4f4f8;
+  --bg-surface: #ffffff;
+  --bg-elevated: #ececf4;
+  --bg-hover: #e3e4f0;
+
+  /* Bordes */
+  --border: #d8d9e6;
+  --border-strong: #b7b8ca;
+
+  /* Texto */
+  --fg: #14143c;
+  --fg-secondary: #5b5c74;
+  --fg-muted: #67687f;
+
+  /* Marca en acciones */
+  --primary: #14143c;
+  --primary-hover: #0a0a28;
+  --on-primary: #ffffff;
+  --accent: #4a4a8c;
+  --accent-hover: #3a3a70;
+  --on-accent: #ffffff;
+
+  /* Navegación */
+  --nav-bg: #14143c;
+  --nav-active: #4a4a8c;
+
+  /* Estados */
+  --success: #166534;
+  --success-soft: #dcfce7;
+  --warning: #b45309;
+  --warning-soft: #fef3c7;
+  --danger: #b91c1c;
+  --danger-soft: #fee2e2;
+  --info: #1d4ed8;
+  --info-soft: #dbeafe;
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* Fondos */
+  --bg: #121218;
+  --bg-surface: #1b1b26;
+  --bg-elevated: #23232f;
+  --bg-hover: #2d2d3f;
+
+  /* Bordes */
+  --border: #32324a;
+  --border-strong: #484866;
+
+  /* Texto */
+  --fg: #e9eaf6;
+  --fg-secondary: #b4b5cc;
+  --fg-muted: #83849e;
+
+  /* Marca en acciones: el primario se reserva para acentos/navegación; en modo
+     oscuro los botones primarios usan el acento para distinguirse del fondo. */
+  --primary: #4a4a8c;
+  --primary-hover: #5c5caa;
+  --on-primary: #ffffff;
+  --accent: #5c5caa;
+  --accent-hover: #6d6dba;
+  --on-accent: #ffffff;
+
+  /* Navegación */
+  --nav-bg: #14143c;
+  --nav-active: #4a4a8c;
+
+  /* Estados */
+  --success: #4ade80;
+  --success-soft: #153426;
+  --warning: #fbbf24;
+  --warning-soft: #3a2e12;
+  --danger: #f87171;
+  --danger-soft: #3a1414;
+  --info: #60a5fa;
+  --info-soft: #14263e;
+}
+
+/* Utilidades de tema generadas desde los tokens (utilities de Tailwind v4). */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--bg-surface);
+  --color-elevated: var(--bg-elevated);
+  --color-hover: var(--bg-hover);
+  --color-line: var(--border);
+  --color-line-strong: var(--border-strong);
+  --color-fg: var(--fg);
+  --color-subtle: var(--fg-secondary);
+  --color-muted: var(--fg-muted);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-on-primary: var(--on-primary);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-on-accent: var(--on-accent);
+  --color-nav: var(--nav-bg);
+  --color-nav-active: var(--nav-active);
+  --color-navy: var(--brand-navy);
+  --color-navy-deep: var(--brand-navy-deep);
+  --color-lavender: var(--brand-lavender);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+}
+
+/* Base */
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--fg);
+  font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial,
+    sans-serif;
+}
+
+/* Transición suave al cambiar de tema (la clase se activa desde ThemeToggle). */
+html.theme-anim,
+html.theme-anim *,
+html.theme-anim *::before,
+html.theme-anim *::after {
+  transition:
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    color 0.25s ease,
+    fill 0.25s ease,
+    stroke 0.25s ease !important;
+}
+
+/* Barras de scroll acordes al tema */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+*::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 8px;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* ==========================================================================
+   Selectores de fecha/hora: el ícono nativo debe ser visible en ambos modos.
+   - Modo oscuro: `color-scheme: dark` hace que Chromium pinte el ícono claro.
+   - Modo claro: se tiñe el ícono con el azul institucional.
+   ========================================================================== */
+input[type='date']::-webkit-calendar-picker-indicator,
+input[type='datetime-local']::-webkit-calendar-picker-indicator,
+input[type='time']::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+}
+:root:not(.dark) input[type='date']::-webkit-calendar-picker-indicator,
+:root:not(.dark) input[type='datetime-local']::-webkit-calendar-picker-indicator,
+:root:not(.dark) input[type='time']::-webkit-calendar-picker-indicator {
+  filter: invert(0.42) sepia(0.7) saturate(2.4) hue-rotate(208deg);
+}
+
+/* ==========================================================================
+   Componentes base (badges de estado, chips)
+   ========================================================================== */
+.badge {
+  @apply inline-flex items-center rounded px-2 py-0.5 text-xs font-medium;
+}
+.badge-success {
+  @apply bg-success-soft text-success;
+}
+.badge-warning {
+  @apply bg-warning-soft text-warning;
+}
+.badge-danger {
+  @apply bg-danger-soft text-danger;
+}
+.badge-info {
+  @apply bg-info-soft text-info;
+}
+.badge-neutral {
+  @apply bg-elevated text-subtle;
+}

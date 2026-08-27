@@ -21,13 +21,13 @@ export default function CoordinadorSesionesPage() {
       <h1 className="text-2xl font-bold">Seguimiento de tutorías</h1>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
-        <section className="rounded-lg border border-slate-800 bg-slate-900 p-5">
-          <h2 className="text-sm font-semibold text-slate-300">
+        <section className="rounded-lg border border-line bg-surface p-5">
+          <h2 className="text-sm font-semibold text-fg">
             Alumnos sin sesión en los últimos 30 días
           </h2>
           <div className="mt-3 overflow-x-auto">
             <table className="w-full text-sm">
-              <thead className="text-left text-slate-400">
+              <thead className="text-left text-subtle">
                 <tr>
                   <th className="py-2">Matrícula</th>
                   <th className="py-2">Nombre</th>
@@ -35,22 +35,22 @@ export default function CoordinadorSesionesPage() {
                   <th className="py-2">Última sesión</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800">
+              <tbody className="divide-y divide-line">
                 {sinSesion?.map((a) => (
                   <tr key={a.alumnoId}>
-                    <td className="py-2 text-slate-400">{a.matricula}</td>
+                    <td className="py-2 text-subtle">{a.matricula}</td>
                     <td className="py-2">
                       {a.nombre} {a.apellidos}
                     </td>
-                    <td className="py-2 text-slate-400">
+                    <td className="py-2 text-subtle">
                       {a.tutor ? `${a.tutor.nombre} ${a.tutor.apellidos}` : '—'}
                     </td>
-                    <td className="py-2 text-slate-400">{fechaBonita(a.ultimaSesionFecha)}</td>
+                    <td className="py-2 text-subtle">{fechaBonita(a.ultimaSesionFecha)}</td>
                   </tr>
                 ))}
                 {sinSesion && sinSesion.length === 0 && (
                   <tr>
-                    <td className="py-3 text-slate-500" colSpan={4}>
+                    <td className="py-3 text-muted" colSpan={4}>
                       Sin pendientes. ¡Buen trabajo!
                     </td>
                   </tr>
@@ -60,26 +60,26 @@ export default function CoordinadorSesionesPage() {
           </div>
         </section>
 
-        <section className="rounded-lg border border-slate-800 bg-slate-900 p-5">
-          <h2 className="text-sm font-semibold text-slate-300">Totales de sesiones por tutor</h2>
+        <section className="rounded-lg border border-line bg-surface p-5">
+          <h2 className="text-sm font-semibold text-fg">Totales de sesiones por tutor</h2>
           <div className="mt-3 overflow-x-auto">
             <table className="w-full text-sm">
-              <thead className="text-left text-slate-400">
+              <thead className="text-left text-subtle">
                 <tr>
                   <th className="py-2">Tutor</th>
                   <th className="py-2">Sesiones</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800">
+              <tbody className="divide-y divide-line">
                 {resumen?.map((r) => (
                   <tr key={r.tutorId}>
                     <td className="py-2">{r.tutorNombre}</td>
-                    <td className="py-2 text-slate-300">{r.total}</td>
+                    <td className="py-2 text-fg">{r.total}</td>
                   </tr>
                 ))}
                 {resumen && resumen.length === 0 && (
                   <tr>
-                    <td className="py-3 text-slate-500" colSpan={2}>
+                    <td className="py-3 text-muted" colSpan={2}>
                       No hay sesiones registradas.
                     </td>
                   </tr>

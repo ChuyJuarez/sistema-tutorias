@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { useState } from 'react';
 import {
   ActivityIndicator,
@@ -51,7 +52,7 @@ export default function LoginScreen() {
     >
       <View style={styles.tarjeta}>
         <Text style={styles.titulo}>Toma de asistencia</Text>
-        <Text style={styles.subtitulo}>Sistema de Tutorías Universitarias</Text>
+        <Text style={styles.subtitulo}>Sistema de Tutorías Facultad de Ciencias</Text>
 
         <TextInput
           style={styles.input}
@@ -86,6 +87,10 @@ export default function LoginScreen() {
         </TouchableOpacity>
 
         <Text style={styles.nota}>Necesitas conexión solo para iniciar sesión y sincronizar.</Text>
+
+        <TouchableOpacity style={styles.botonEnlace} onPress={() => router.push('/configurar')}>
+          <Text style={styles.textoEnlace}>Configurar servidor</Text>
+        </TouchableOpacity>
       </View>
     </KeyboardAvoidingView>
   );
@@ -153,5 +158,14 @@ const styles = StyleSheet.create({
     fontSize: 12,
     textAlign: 'center',
     marginTop: 8,
+  },
+  botonEnlace: {
+    alignItems: 'center',
+    paddingVertical: 6,
+  },
+  textoEnlace: {
+    color: colores.textoSuave,
+    fontSize: 13,
+    textDecorationLine: 'underline',
   },
 });

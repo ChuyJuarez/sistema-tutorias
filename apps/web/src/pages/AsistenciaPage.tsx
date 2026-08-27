@@ -3,6 +3,7 @@ import { useState } from 'react';
 
 import { apiListEventos, apiRegistrarAsistencia } from '../lib/api';
 import { Alerta, btnPrimario, Campo, inputCls } from '../components/ui';
+import ThemeToggle from '../components/ThemeToggle';
 
 export default function AsistenciaPage() {
   const [eventoId, setEventoId] = useState('');
@@ -38,8 +39,15 @@ export default function AsistenciaPage() {
 
   return (
     <div className="max-w-xl">
-      <h1 className="text-2xl font-bold">Registro de asistencia</h1>
-      <p className="mt-1 text-sm text-slate-400">Escanea o ingresa manualmente el QR del alumno.</p>
+      <div className="flex items-center justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold">Registro de asistencia</h1>
+          <p className="mt-1 text-sm text-subtle">
+            Escanea o ingresa manualmente el QR del alumno.
+          </p>
+        </div>
+        <ThemeToggle />
+      </div>
 
       {error && (
         <div className="mt-4">
@@ -48,7 +56,7 @@ export default function AsistenciaPage() {
       )}
 
       <form
-        className="mt-6 space-y-4 rounded-lg border border-slate-800 bg-slate-900 p-6"
+        className="mt-6 space-y-4 rounded-lg border border-line bg-surface p-6"
         onSubmit={(e) => {
           e.preventDefault();
           registrar();
@@ -93,6 +101,10 @@ export default function AsistenciaPage() {
               {resultado.resultado === 'creado' && 'Asistencia registrada correctamente.'}
               {resultado.resultado === 'ya_existente' &&
                 'Ya registrado: el alumno ya consta en este evento.'}
+              {resultado.resultado === 'ya_registrado_hoy' &&
+                'Este alumno ya tiene asistencia registrada hoy para este evento.'}
+              {resultado.resultado === 'dia_no_valido' &&
+                'Hoy no corresponde asistencia para este evento.'}
               {resultado.resultado === 'error' && `No se registró: ${resultado.motivo ?? 'error'}`}
             </Alerta>
           </div>

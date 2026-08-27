@@ -94,9 +94,9 @@ export default function PeriodosPage() {
         </div>
       )}
 
-      <div className="mt-6 overflow-x-auto rounded-lg border border-slate-800">
+      <div className="mt-6 overflow-x-auto rounded-lg border border-line">
         <table className="w-full text-sm">
-          <thead className="bg-slate-900 text-left text-slate-400">
+          <thead className="bg-elevated text-left text-subtle">
             <tr>
               <th className="px-4 py-3">Nombre</th>
               <th className="px-4 py-3">Inicio</th>
@@ -105,20 +105,20 @@ export default function PeriodosPage() {
               <th className="px-4 py-3">Acciones</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-800">
+          <tbody className="divide-y divide-line">
             {periodos?.map((p) => (
               <tr key={p.id}>
                 <td className="px-4 py-3">{p.nombre}</td>
-                <td className="px-4 py-3 text-slate-400">{fechaLocal(p.fechaInicio)}</td>
-                <td className="px-4 py-3 text-slate-400">{fechaLocal(p.fechaFin)}</td>
+                <td className="px-4 py-3 text-subtle">{fechaLocal(p.fechaInicio)}</td>
+                <td className="px-4 py-3 text-subtle">{fechaLocal(p.fechaFin)}</td>
                 <td className="px-4 py-3">
                   <span
-                    className={`rounded px-2 py-0.5 text-xs ${
+                    className={`badge ${
                       p.estado === ESTADO_PERIODO.ACTIVO
-                        ? 'bg-emerald-900/50 text-emerald-300'
+                        ? 'badge-success'
                         : p.estado === ESTADO_PERIODO.CERRADO
-                          ? 'bg-slate-800 text-slate-400'
-                          : 'bg-sky-900/50 text-sky-300'
+                          ? 'badge-neutral'
+                          : 'badge-info'
                     }`}
                   >
                     {ESTADO_LABEL[p.estado]}
@@ -127,7 +127,7 @@ export default function PeriodosPage() {
                 <td className="px-4 py-3">
                   {(p.estado === ESTADO_PERIODO.PLANEADO || p.estado === ESTADO_PERIODO.ACTIVO) && (
                     <button
-                      className="rounded bg-emerald-800 px-2 py-1 text-xs text-emerald-100 hover:bg-emerald-700"
+                      className="rounded bg-success px-2 py-1 text-xs text-white hover:bg-success/90"
                       onClick={() => setAActivar(p)}
                     >
                       {p.estado === ESTADO_PERIODO.ACTIVO
@@ -188,11 +188,11 @@ export default function PeriodosPage() {
 
       {aActivar && (
         <Modal titulo={`Activar ${aActivar.nombre}`} onClose={() => setAActivar(null)}>
-          <p className="text-sm text-slate-300">
+          <p className="text-sm text-fg">
             Al activar este periodo se cerrará el periodo activo anterior y se incrementará el
             semestre de los <strong>{alumnosActivos}</strong> alumnos en estado activo.
           </p>
-          <p className="mt-2 text-sm text-slate-400">¿Deseas continuar?</p>
+          <p className="mt-2 text-sm text-subtle">¿Deseas continuar?</p>
           <div className="mt-4 flex justify-end gap-2">
             <button type="button" className={btnSecundario} onClick={() => setAActivar(null)}>
               Cancelar

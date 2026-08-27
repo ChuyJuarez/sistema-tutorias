@@ -5,6 +5,7 @@ import multer from 'multer';
 
 import { authenticate } from '../../middlewares/authenticate';
 import { requirePermission } from '../../middlewares/require-permission';
+import * as calificacionesController from '../calificaciones/calificaciones.controller';
 import { historialSesiones, sinSesion } from '../sesiones/sesiones.controller';
 import { horasExtracurriculares } from '../eventos/eventos.controller';
 import * as historialController from '../historial/historial.controller';
@@ -22,6 +23,12 @@ alumnosRouter.get(
   authenticate,
   requirePermission(PERMISOS.alumnos.importar),
   alumnosController.plantillaImportacion,
+);
+alumnosRouter.get(
+  '/plantilla-importacion-calificaciones',
+  authenticate,
+  requirePermission(PERMISOS.calificaciones.editar),
+  calificacionesController.plantillaImportacion,
 );
 alumnosRouter.post(
   '/importar',
@@ -49,6 +56,30 @@ alumnosRouter.get(
   alumnosController.listar,
 );
 alumnosRouter.get('/sin-sesion', authenticate, requirePermission(PERMISOS.tutoria.ver), sinSesion);
+alumnosRouter.get(
+  '/:alumnoId/calificaciones',
+  authenticate,
+  requirePermission(PERMISOS.calificaciones.ver),
+  calificacionesController.historial,
+);
+alumnosRouter.post(
+  '/:alumnoId/calificaciones',
+  authenticate,
+  requirePermission(PERMISOS.calificaciones.editar),
+  calificacionesController.upsert,
+);
+alumnosRouter.patch(
+  '/:alumnoId/calificaciones/:calificacionId',
+  authenticate,
+  requirePermission(PERMISOS.calificaciones.editar),
+  calificacionesController.editar,
+);
+alumnosRouter.get(
+  '/:alumnoId/reporte-calificaciones',
+  authenticate,
+  requirePermission(PERMISOS.calificaciones.ver),
+  calificacionesController.reporte,
+);
 alumnosRouter.get('/:alumnoId/sesiones', authenticate, historialSesiones);
 alumnosRouter.get('/:alumnoId/historial', authenticate, historialController.listarPorAlumno);
 alumnosRouter.get('/:alumnoId/horas-extracurriculares', authenticate, horasExtracurriculares);

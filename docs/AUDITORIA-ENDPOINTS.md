@@ -152,6 +152,39 @@ y los accesos se registran en el log de auditoría.
 | GET    | `/configuracion/topes-horas` | autenticado    |
 | PUT    | `/configuracion/topes-horas` | `reportes.ver` |
 
+> Nota de código: la ruta real del PUT solo exige `authenticate`; el controller restringe a
+> rol `admin` por nombre (`configuracion.controller.ts`). Más restrictivo que lo documentado,
+> pero con un chequeo de rol por nombre (ver deuda técnica en `docs/ESTADO.md`).
+
+## Materias (`/carreras/:carreraId/materias`)
+
+| Método | Ruta                                     | Permiso                     |
+| ------ | ---------------------------------------- | --------------------------- |
+| GET    | `/carreras/:carreraId/materias`          | autenticado                 |
+| POST   | `/carreras/:carreraId/materias`          | `materias.gestionar`        |
+| PATCH  | `/carreras/:carreraId/materias/:materiaId` | `materias.gestionar`      |
+| DELETE | `/carreras/:carreraId/materias/:materiaId` | `materias.gestionar`      |
+
+Nota: CC acotado a su carrera en el controlador; CG/Admin gestionan cualquier carrera. El
+Tutor solo lista (no gestiona). DELETE responde 409 si la materia tiene calificaciones.
+
+## Calificaciones (`/alumnos/:alumnoId/...` y `/calificaciones`)
+
+| Método | Ruta                                        | Permiso                                                 |
+| ------ | ------------------------------------------- | ------------------------------------------------------- |
+| GET    | `/alumnos/plantilla-importacion-calificaciones` | `calificaciones.editar`                             |
+| GET    | `/alumnos/:alumnoId/calificaciones`         | `calificaciones.ver` + **escalera de acceso en service** |
+| POST   | `/alumnos/:alumnoId/calificaciones`         | `calificaciones.editar` + escalera                       |
+| PATCH  | `/alumnos/:alumnoId/calificaciones/:calificacionId` | `calificaciones.editar` + escalera              |
+| GET    | `/alumnos/:alumnoId/reporte-calificaciones` | `calificaciones.ver` + escalera                          |
+| POST   | `/calificaciones/importar`                  | `calificaciones.editar` (permiso por alumno de cada fila)|
+| GET    | `/calificaciones/exportar`                  | `calificaciones.ver` + escalera por alcance              |
+
+Nota: la escalera (`calificaciones.acceso.ts`) resuelve por alumno: Tutor → solo tutorados
+asignados; CC → su carrera; CG/Admin → cualquier; Alumno → solo lectura propia. La materia
+debe pertenecer a la carrera del alumno (400 en caso contrario). Importación y exportación
+identifican al alumno por `matricula`, nunca por id interno.
+
 ## Cobertura
 
 - Todo endpoint de mutación de datos pasa por `requirePermission` salvo los de

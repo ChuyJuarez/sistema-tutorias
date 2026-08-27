@@ -103,7 +103,7 @@ export default function App() {
 
   if (restoring) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-slate-950 text-slate-400">
+      <main className="flex min-h-screen items-center justify-center bg-bg text-subtle">
         <p>Cargando…</p>
       </main>
     );

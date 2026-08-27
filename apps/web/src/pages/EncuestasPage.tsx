@@ -107,9 +107,9 @@ export default function EncuestasPage() {
         </div>
       )}
 
-      <div className="mt-6 overflow-x-auto rounded-lg border border-slate-800">
+      <div className="mt-6 overflow-x-auto rounded-lg border border-line">
         <table className="w-full text-sm">
-          <thead className="bg-slate-900 text-left text-slate-400">
+          <thead className="bg-elevated text-left text-subtle">
             <tr>
               <th className="px-4 py-3">Título</th>
               <th className="px-4 py-3">Alcance</th>
@@ -119,10 +119,10 @@ export default function EncuestasPage() {
               <th className="px-4 py-3">Acciones</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-800">
+          <tbody className="divide-y divide-line">
             {isLoading && (
               <tr>
-                <td className="px-4 py-3 text-slate-500" colSpan={6}>
+                <td className="px-4 py-3 text-muted" colSpan={6}>
                   Cargando…
                 </td>
               </tr>
@@ -130,24 +130,20 @@ export default function EncuestasPage() {
             {encuestas?.map((e) => (
               <tr key={e.id}>
                 <td className="px-4 py-3">{e.titulo}</td>
-                <td className="px-4 py-3 text-slate-400">{e.alcance}</td>
-                <td className="px-4 py-3 text-slate-400">{e.carrera?.nombre ?? '—'}</td>
+                <td className="px-4 py-3 text-subtle">{e.alcance}</td>
+                <td className="px-4 py-3 text-subtle">{e.carrera?.nombre ?? '—'}</td>
                 <td className="px-4 py-3">
                   <span
-                    className={`rounded px-2 py-0.5 text-xs ${
-                      e.activa === false
-                        ? 'bg-red-900/50 text-red-300'
-                        : 'bg-emerald-900/50 text-emerald-300'
-                    }`}
+                    className={`badge ${e.activa === false ? 'badge-danger' : 'badge-success'}`}
                   >
                     {e.activa === false ? 'inactiva' : 'activa'}
                   </span>
                 </td>
-                <td className="px-4 py-3 text-slate-400">{e._count?.respuestas ?? 0}</td>
+                <td className="px-4 py-3 text-subtle">{e._count?.respuestas ?? 0}</td>
                 <td className="px-4 py-3">
                   <div className="flex flex-wrap gap-2">
                     <button
-                      className="rounded bg-slate-800 px-2 py-1 text-xs text-slate-200 hover:bg-slate-700"
+                      className="rounded bg-elevated px-2 py-1 text-xs text-fg hover:bg-hover"
                       onClick={() => abrirResultados(e.id)}
                     >
                       Resultados
@@ -155,14 +151,14 @@ export default function EncuestasPage() {
                     {puedeGestionar && (
                       <>
                         <button
-                          className="rounded bg-slate-800 px-2 py-1 text-xs text-slate-200 hover:bg-slate-700"
+                          className="rounded bg-elevated px-2 py-1 text-xs text-fg hover:bg-hover"
                           onClick={() => setEditando(e as EncuestaInfo)}
                         >
                           Editar
                         </button>
                         {e.activa !== false && (
                           <button
-                            className="rounded bg-red-900 px-2 py-1 text-xs text-red-200 hover:bg-red-800"
+                            className="rounded bg-danger px-2 py-1 text-xs text-white hover:bg-danger/90"
                             onClick={() => desactivar(e.id)}
                           >
                             Desactivar
@@ -217,13 +213,13 @@ export default function EncuestasPage() {
 
 function DetalleTabla({ detalle }: { detalle: RespuestaDetalle[] }) {
   if (detalle.length === 0) {
-    return <p className="mt-3 text-sm text-slate-500">Sin respuestas.</p>;
+    return <p className="mt-3 text-sm text-muted">Sin respuestas.</p>;
   }
   const claves = detalle[0] ? Object.keys(detalle[0]!.respuestas ?? {}) : [];
   return (
-    <div className="mt-3 max-h-80 overflow-auto rounded-lg border border-slate-800">
+    <div className="mt-3 max-h-[50vh] overflow-y-auto rounded-lg border border-line">
       <table className="w-full text-xs">
-        <thead className="bg-slate-900 text-left text-slate-400">
+        <thead className="bg-elevated text-left text-subtle">
           <tr>
             <th className="px-3 py-2">Matrícula</th>
             <th className="px-3 py-2">Nombre</th>
@@ -234,15 +230,15 @@ function DetalleTabla({ detalle }: { detalle: RespuestaDetalle[] }) {
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y divide-slate-800">
+        <tbody className="divide-y divide-line">
           {detalle.map((r) => (
             <tr key={r.alumnoId}>
-              <td className="px-3 py-2 text-slate-400">{r.matricula}</td>
+              <td className="px-3 py-2 text-subtle">{r.matricula}</td>
               <td className="px-3 py-2">
                 {r.nombre} {r.apellidos}
               </td>
               {claves.map((k) => (
-                <td key={k} className="px-3 py-2 text-slate-300">
+                <td key={k} className="px-3 py-2 text-fg">
                   {String(r.respuestas[k] ?? '—')}
                 </td>
               ))}

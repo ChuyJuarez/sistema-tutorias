@@ -1,6 +1,8 @@
 import { z } from 'zod';
 
-import { TIPOS_EVENTO } from '../constants/estados';
+import { DIAS_SEMANA, TIPOS_EVENTO } from '../constants/estados';
+
+export const DiasSemanaSchema = z.array(z.enum(DIAS_SEMANA)).max(7);
 
 export const EventoCreateSchema = z
   .object({
@@ -9,11 +11,23 @@ export const EventoCreateSchema = z
     carreraId: z.string().nullable().optional(),
     fechaInicio: z.coerce.date(),
     fechaFin: z.coerce.date(),
-    horasOtorgadas: z.coerce.number().min(0.1).max(200),
+    // Mínimo 0.25 h (15 min); se acepta cualquier decimal mayor a 0 (el formulario
+    // usa step 0.25, pero no se restringe a múltiplos para admitir valores como 1.5, 2, 3).
+    horasOtorgadas: z.coerce
+      .number()
+      .min(0.25, 'Las horas otorgadas deben ser mayores a 0')
+      .max(200),
+    esRecurrente: z.boolean().optional(),
+    // Vacío si esRecurrente es false; se ignora en ese caso.
+    diasSemana: DiasSemanaSchema.optional(),
   })
   .refine((v) => v.fechaFin > v.fechaInicio, {
     message: 'La fecha fin debe ser posterior a la fecha de inicio',
     path: ['fechaFin'],
+  })
+  .refine((v) => !v.esRecurrente || (v.diasSemana && v.diasSemana.length > 0), {
+    message: 'Selecciona al menos un día de la semana para el evento recurrente',
+    path: ['diasSemana'],
   });
 export type EventoCreateInput = z.infer<typeof EventoCreateSchema>;
 
@@ -24,7 +38,9 @@ export const EventoUpdateSchema = z
     carreraId: z.string().nullable().optional(),
     fechaInicio: z.coerce.date().optional(),
     fechaFin: z.coerce.date().optional(),
-    horasOtorgadas: z.coerce.number().min(0.1).max(200).optional(),
+    horasOtorgadas: z.coerce.number().min(0.25).max(200).optional(),
+    esRecurrente: z.boolean().optional(),
+    diasSemana: DiasSemanaSchema.optional(),
     activo: z.boolean().optional(),
   })
   .refine(
@@ -37,6 +53,13 @@ export const EventoUpdateSchema = z
     {
       message: 'La fecha fin debe ser posterior a la fecha de inicio',
       path: ['fechaFin'],
+    },
+  )
+  .refine(
+    (v) => !(v.esRecurrente === true && v.diasSemana !== undefined && v.diasSemana.length === 0),
+    {
+      message: 'Selecciona al menos un día de la semana para el evento recurrente',
+      path: ['diasSemana'],
     },
   );
 export type EventoUpdateInput = z.infer<typeof EventoUpdateSchema>;

@@ -63,16 +63,16 @@ export default function FormularioEncuesta({ schema, isSubmitting, onSubmit, onC
       {schema.map((p) => {
         const error = errores[p.id];
         return (
-          <div key={p.id} className="rounded-lg border border-slate-700 bg-slate-950 p-4">
-            <p className="text-sm font-medium text-slate-200">
+          <div key={p.id} className="rounded-lg border border-line-strong bg-bg p-4">
+            <p className="text-sm font-medium text-fg">
               {p.titulo}
-              {p.requerida && <span className="ml-1 text-red-400">*</span>}
+              {p.requerida && <span className="ml-1 text-danger">*</span>}
             </p>
 
             {p.tipo === 'opcion_multiple' && (
               <div className="mt-2 space-y-1">
                 {p.opciones?.map((op) => (
-                  <label key={op} className="flex items-center gap-2 text-sm text-slate-300">
+                  <label key={op} className="flex items-center gap-2 text-sm text-fg">
                     <input
                       type="radio"
                       name={`pregunta-${p.id}`}
@@ -91,7 +91,7 @@ export default function FormularioEncuesta({ schema, isSubmitting, onSubmit, onC
                   { length: (p.max ?? 5) - (p.min ?? 1) + 1 },
                   (_, i) => (p.min ?? 1) + i,
                 ).map((n) => (
-                  <label key={n} className="flex items-center gap-1 text-sm text-slate-300">
+                  <label key={n} className="flex items-center gap-1 text-sm text-fg">
                     <input
                       type="radio"
                       name={`pregunta-${p.id}`}
@@ -130,7 +130,7 @@ export default function FormularioEncuesta({ schema, isSubmitting, onSubmit, onC
               </label>
             )}
 
-            {error && <p className="mt-1 text-xs text-red-400">{error}</p>}
+            {error && <p className="mt-1 text-xs text-danger">{error}</p>}
           </div>
         );
       })}

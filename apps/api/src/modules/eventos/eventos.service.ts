@@ -1,9 +1,11 @@
 import {
   ROLES,
   type AsistenciaResultado,
+  type DiaSemana,
   type EventoCreateInput,
   type EventoInfo,
   type EventoUpdateInput,
+  type OcurrenciaEvento,
   type TopesHoras,
 } from '@sistema-tutorias/shared';
 
@@ -24,6 +26,20 @@ export interface EjecutorContext {
 const TIPOS_HORAS = ['deportivo', 'academico', 'cultural'] as const;
 const TOLERANCIA_MS = 60 * 60 * 1000;
 
+/** Índice de día de la semana (getUTCDay): 0=DOM ... 6=SAB. */
+const DIAS_INDICE: DiaSemana[] = ['DOM', 'LUN', 'MAR', 'MIE', 'JUE', 'VIE', 'SAB'];
+
+/** Devuelve el día natural (UTC, sin hora) de una fecha. */
+function inicioDeDia(fecha: Date): Date {
+  const d = new Date(fecha);
+  d.setUTCHours(0, 0, 0, 0);
+  return d;
+}
+
+function diaSemanaDe(fecha: Date): DiaSemana {
+  return DIAS_INDICE[new Date(fecha).getUTCDay()] ?? 'DOM';
+}
+
 const selectEvento = {
   id: true,
   nombre: true,
@@ -32,6 +48,8 @@ const selectEvento = {
   fechaInicio: true,
   fechaFin: true,
   horasOtorgadas: true,
+  esRecurrente: true,
+  diasSemana: true,
   activo: true,
   creadoPorUserId: true,
   carrera: { select: { id: true, nombre: true } },
@@ -50,6 +68,8 @@ function mapear(e: EventoRow): EventoInfo {
     fechaInicio: e.fechaInicio.toISOString(),
     fechaFin: e.fechaFin.toISOString(),
     horasOtorgadas: e.horasOtorgadas,
+    esRecurrente: e.esRecurrente,
+    diasSemana: e.diasSemana as DiaSemana[],
     activo: e.activo,
     creadoPorUserId: e.creadoPorUserId,
     _count: e._count,
@@ -164,6 +184,8 @@ export async function crearEvento(input: EventoCreateInput, ejecutor: EjecutorCo
       fechaInicio: input.fechaInicio,
       fechaFin: input.fechaFin,
       horasOtorgadas: input.horasOtorgadas,
+      esRecurrente: input.esRecurrente ?? false,
+      diasSemana: input.esRecurrente ? (input.diasSemana ?? []) : [],
       creadoPorUserId: ejecutor.id,
     },
     select: selectEvento,
@@ -199,6 +221,8 @@ export async function editarEvento(
       fechaInicio: input.fechaInicio,
       fechaFin: input.fechaFin,
       horasOtorgadas: input.horasOtorgadas,
+      esRecurrente: input.esRecurrente,
+      diasSemana: input.esRecurrente === false ? [] : input.diasSemana,
       activo: input.activo,
     },
     select: selectEvento,
@@ -267,18 +291,53 @@ async function registrarAsistenciaInterna(
     return { resultado: 'error', motivo: 'Alumno no encontrado' };
   }
 
+  // Rango de fechas del evento (con la misma tolerancia de Fase 5).
   const desde = new Date(evento.fechaInicio.getTime() - TOLERANCIA_MS);
   const hasta = new Date(evento.fechaFin.getTime() + TOLERANCIA_MS);
   if (input.fechaHoraLocal < desde || input.fechaHoraLocal > hasta) {
     return { resultado: 'error', motivo: 'Fuera del rango de fechas del evento' };
   }
 
-  // Evita registrar dos veces al mismo alumno en el mismo evento (aunque cambie el syncUuid).
-  const existente = await prisma.asistenciaEvento.findFirst({
-    where: { eventoId: evento.id, alumnoId: alumno.id },
+  // Día natural (UTC) calculado por el servidor a partir de fechaHoraLocal.
+  const fecha = inicioDeDia(input.fechaHoraLocal);
+  const esRecurrente = evento.esRecurrente;
+
+  // Idempotencia de reintentos (Fase 5 intacta): el mismo syncUuid ya procesado
+  // devuelve ya_existente sin importar la regla de recurrencia.
+  const existentePorSync = await prisma.asistenciaEvento.findFirst({
+    where: { eventoId: evento.id, alumnoId: alumno.id, syncUuid: input.syncUuid },
   });
-  if (existente) {
-    return { resultado: 'ya_existente', motivo: 'El alumno ya está registrado en este evento' };
+  if (existentePorSync) {
+    return { resultado: 'ya_existente', motivo: 'Registro duplicado (syncUuid ya procesado)' };
+  }
+
+  if (esRecurrente) {
+    // El día de la semana debe estar configurado para el evento recurrente.
+    const dia = diaSemanaDe(input.fechaHoraLocal);
+    if (!evento.diasSemana.includes(dia)) {
+      return {
+        resultado: 'dia_no_valido',
+        motivo: 'Hoy no corresponde asistencia para este evento',
+      };
+    }
+    // Un solo registro contable por alumno/evento/día natural.
+    const existenteHoy = await prisma.asistenciaEvento.findFirst({
+      where: { eventoId: evento.id, alumnoId: alumno.id, fecha },
+    });
+    if (existenteHoy) {
+      return {
+        resultado: 'ya_registrado_hoy',
+        motivo: 'Este alumno ya tiene asistencia registrada hoy para este evento',
+      };
+    }
+  } else {
+    // Evento no recurrente: una sola asistencia por alumno (comportamiento Fase 5).
+    const existente = await prisma.asistenciaEvento.findFirst({
+      where: { eventoId: evento.id, alumnoId: alumno.id },
+    });
+    if (existente) {
+      return { resultado: 'ya_existente', motivo: 'El alumno ya está registrado en este evento' };
+    }
   }
 
   try {
@@ -287,6 +346,7 @@ async function registrarAsistenciaInterna(
         eventoId: evento.id,
         alumnoId: alumno.id,
         fechaHoraLocal: input.fechaHoraLocal,
+        fecha,
         registradoPorUserId: ejecutor.id,
         origen,
         syncUuid: input.syncUuid,
@@ -304,10 +364,57 @@ async function registrarAsistenciaInterna(
     };
   } catch (err) {
     if (err instanceof PrismaValue.PrismaClientKnownRequestError && err.code === 'P2002') {
+      const target = Array.isArray(err.meta?.target) ? (err.meta.target as string[]) : [];
+      // Reintento del mismo syncUuid => idempotencia (Fase 5 intacta).
+      if (target.includes('syncUuid')) {
+        return { resultado: 'ya_existente', motivo: 'Registro duplicado (syncUuid ya procesado)' };
+      }
+      // Choque de negocio (eventoId, alumnoId, fecha).
+      if (target.includes('fecha')) {
+        return esRecurrente
+          ? {
+              resultado: 'ya_registrado_hoy',
+              motivo: 'Este alumno ya tiene asistencia registrada hoy para este evento',
+            }
+          : { resultado: 'ya_existente', motivo: 'El alumno ya está registrado en este evento' };
+      }
       return { resultado: 'ya_existente', motivo: 'Registro duplicado (syncUuid ya procesado)' };
     }
     throw err;
   }
+}
+
+/** Calcula al vuelo las fechas válidas de un evento recurrente dentro del rango dado. */
+export async function generarOcurrencias(
+  eventoId: string,
+  desde?: Date,
+  hasta?: Date,
+): Promise<OcurrenciaEvento[]> {
+  const evento = await prisma.evento.findUnique({ where: { id: eventoId } });
+  if (!evento) {
+    throw new HttpError(404, 'Evento no encontrado');
+  }
+  if (!evento.esRecurrente) {
+    return [];
+  }
+
+  const inicio = inicioDeDia(desde && desde > evento.fechaInicio ? desde : evento.fechaInicio);
+  const fin = inicioDeDia(hasta && hasta < evento.fechaFin ? hasta : evento.fechaFin);
+  const dias = new Set(evento.diasSemana);
+
+  const ocurrencias: OcurrenciaEvento[] = [];
+  const cursor = new Date(inicio);
+  let iteraciones = 0;
+  // Límite defensivo: máximo ~1 año de días para evitar bucles con rangos enormes.
+  while (cursor <= fin && iteraciones < 366) {
+    const dia = diaSemanaDe(cursor);
+    if (dias.has(dia)) {
+      ocurrencias.push({ fecha: cursor.toISOString().slice(0, 10), diaSemana: dia });
+    }
+    cursor.setUTCDate(cursor.getUTCDate() + 1);
+    iteraciones++;
+  }
+  return ocurrencias;
 }
 
 export async function registrarAsistencia(

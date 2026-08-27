@@ -43,6 +43,16 @@ export const alumnosEvento: RequestHandler = async (req, res, next) => {
   }
 };
 
+export const ocurrencias: RequestHandler = async (req, res, next) => {
+  try {
+    const desde = req.query.desde ? new Date(String(req.query.desde)) : undefined;
+    const hasta = req.query.hasta ? new Date(String(req.query.hasta)) : undefined;
+    res.json(await eventosService.generarOcurrencias(req.params.id!, desde, hasta));
+  } catch (err) {
+    next(err);
+  }
+};
+
 export const crear: RequestHandler = async (req, res, next) => {
   try {
     const input = EventoCreateSchema.parse(req.body);

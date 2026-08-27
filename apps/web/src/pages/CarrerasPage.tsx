@@ -14,12 +14,14 @@ import {
   apiRemoverCoordinador,
 } from '../lib/api';
 import { Alerta, btnPrimario, btnSecundario, Campo, inputCls, Modal } from '../components/ui';
+import MateriasModal from '../components/MateriasModal';
 
 export default function CarrerasPage() {
   const queryClient = useQueryClient();
   const [creando, setCreando] = useState(false);
   const [editando, setEditando] = useState<CarreraInfo | null>(null);
   const [coordinadorDe, setCoordinadorDe] = useState<CarreraInfo | null>(null);
+  const [materiasDe, setMateriasDe] = useState<CarreraInfo | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const { data: carreras, isLoading } = useQuery({
@@ -78,9 +80,9 @@ export default function CarrerasPage() {
         </div>
       )}
 
-      <div className="mt-6 overflow-x-auto rounded-lg border border-slate-800">
+      <div className="mt-6 overflow-x-auto rounded-lg border border-line">
         <table className="w-full text-sm">
-          <thead className="bg-slate-900 text-left text-slate-400">
+          <thead className="bg-elevated text-left text-subtle">
             <tr>
               <th className="px-4 py-3">Nombre</th>
               <th className="px-4 py-3">Facultad</th>
@@ -90,10 +92,10 @@ export default function CarrerasPage() {
               <th className="px-4 py-3">Acciones</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-800">
+          <tbody className="divide-y divide-line">
             {isLoading && (
               <tr>
-                <td className="px-4 py-3 text-slate-500" colSpan={6}>
+                <td className="px-4 py-3 text-muted" colSpan={6}>
                   Cargando…
                 </td>
               </tr>
@@ -101,24 +103,22 @@ export default function CarrerasPage() {
             {carreras?.map((c) => (
               <tr key={c.id}>
                 <td className="px-4 py-3">{c.nombre}</td>
-                <td className="px-4 py-3 text-slate-400">{c.facultad}</td>
+                <td className="px-4 py-3 text-subtle">{c.facultad}</td>
                 <td className="px-4 py-3">
                   <span
-                    className={`rounded px-2 py-0.5 text-xs ${
-                      c.activa ? 'bg-emerald-900/50 text-emerald-300' : 'bg-red-900/50 text-red-300'
-                    }`}
+                    className={`badge ${c.activa ? 'badge-success' : 'badge-danger'}`}
                   >
                     {c.activa ? 'activa' : 'inactiva'}
                   </span>
                 </td>
-                <td className="px-4 py-3 text-slate-400">
+                <td className="px-4 py-3 text-subtle">
                   {c.coordinador ? `${c.coordinador.nombre} ${c.coordinador.apellidos}` : '—'}
                 </td>
-                <td className="px-4 py-3 text-slate-400">{c._count?.alumnos ?? 0}</td>
+                <td className="px-4 py-3 text-subtle">{c._count?.alumnos ?? 0}</td>
                 <td className="px-4 py-3">
                   <div className="flex flex-wrap gap-2">
                     <button
-                      className="rounded bg-slate-800 px-2 py-1 text-xs text-slate-200 hover:bg-slate-700"
+                      className="rounded bg-elevated px-2 py-1 text-xs text-fg hover:bg-hover"
                       onClick={() => {
                         setEditando(c);
                         setForm({ nombre: c.nombre, facultad: c.facultad });
@@ -127,14 +127,20 @@ export default function CarrerasPage() {
                       Editar
                     </button>
                     <button
-                      className="rounded bg-slate-800 px-2 py-1 text-xs text-slate-200 hover:bg-slate-700"
+                      className="rounded bg-elevated px-2 py-1 text-xs text-fg hover:bg-hover"
                       onClick={() => setCoordinadorDe(c)}
                     >
                       Coordinador
                     </button>
+                    <button
+                      className="rounded bg-elevated px-2 py-1 text-xs text-fg hover:bg-hover"
+                      onClick={() => setMateriasDe(c)}
+                    >
+                      Materias
+                    </button>
                     {c.activa ? (
                       <button
-                        className="rounded bg-red-900 px-2 py-1 text-xs text-red-200 hover:bg-red-800"
+                        className="rounded bg-danger px-2 py-1 text-xs text-white hover:bg-danger/90"
                         onClick={() =>
                           window.confirm(`¿Desactivar la carrera "${c.nombre}"?`) &&
                           desactivar.mutate(c.id)
@@ -144,7 +150,7 @@ export default function CarrerasPage() {
                       </button>
                     ) : (
                       <button
-                        className="rounded bg-emerald-900 px-2 py-1 text-xs text-emerald-200 hover:bg-emerald-800"
+                        className="rounded bg-success px-2 py-1 text-xs text-white hover:bg-success/90"
                         onClick={() => reactivar.mutate(c.id)}
                       >
                         Reactivar
@@ -228,7 +234,7 @@ export default function CarrerasPage() {
             }}
           >
             {coordinadorDe.coordinador && (
-              <p className="text-sm text-slate-400">
+              <p className="text-sm text-subtle">
                 Actual: {coordinadorDe.coordinador.nombre} {coordinadorDe.coordinador.apellidos}.
                 Deberás removerlo antes de asignar otro.
               </p>
@@ -249,7 +255,7 @@ export default function CarrerasPage() {
               {coordinadorDe.coordinador && (
                 <button
                   type="button"
-                  className="rounded bg-red-800 px-3 py-2 text-sm text-white hover:bg-red-700"
+                  className="rounded bg-danger px-3 py-2 text-sm text-white hover:bg-danger/90"
                   onClick={() => {
                     remover.mutate(coordinadorDe.id);
                     setCoordinadorDe(null);
@@ -272,6 +278,13 @@ export default function CarrerasPage() {
             </div>
           </form>
         </Modal>
+      )}
+      {materiasDe && (
+        <MateriasModal
+          carreraId={materiasDe.id}
+          carreraNombre={materiasDe.nombre}
+          onClose={() => setMateriasDe(null)}
+        />
       )}
     </div>
   );

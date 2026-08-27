@@ -1,3 +1,12 @@
+import type { DiaSemana } from '../constants/estados';
+
+export type ResultadoAsistencia =
+  | 'creado'
+  | 'ya_existente'
+  | 'ya_registrado_hoy'
+  | 'dia_no_valido'
+  | 'error';
+
 export interface EventoInfo {
   id: string;
   nombre: string;
@@ -7,13 +16,15 @@ export interface EventoInfo {
   fechaInicio: string;
   fechaFin: string;
   horasOtorgadas: number;
+  esRecurrente: boolean;
+  diasSemana: DiaSemana[];
   activo: boolean;
   creadoPorUserId: string;
   _count?: { asistencias: number };
 }
 
 export interface AsistenciaResultado {
-  resultado: 'creado' | 'ya_existente' | 'error';
+  resultado: ResultadoAsistencia;
   motivo?: string;
   asistencia?: {
     id: string;
@@ -26,8 +37,14 @@ export interface AsistenciaResultado {
 
 export interface AsistenciaBatchResultado {
   index: number;
-  resultado: 'creado' | 'ya_existente' | 'error';
+  resultado: ResultadoAsistencia;
   motivo?: string;
+}
+
+/** Una fecha válida de un evento recurrente (calculada al vuelo). */
+export interface OcurrenciaEvento {
+  fecha: string;
+  diaSemana: DiaSemana;
 }
 
 export interface HorasPorTipo {

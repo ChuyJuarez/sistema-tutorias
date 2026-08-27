@@ -41,3 +41,17 @@ export type TipoPregunta = (typeof TIPOS_PREGUNTA)[number];
 export const ALCANCES_ENCUESTA = ['facultad', 'carrera'] as const;
 
 export type AlcanceEncuesta = (typeof ALCANCES_ENCUESTA)[number];
+
+export const DIAS_SEMANA = ['LUN', 'MAR', 'MIE', 'JUE', 'VIE', 'SAB', 'DOM'] as const;
+
+export type DiaSemana = (typeof DIAS_SEMANA)[number];
+
+export const ETIQUETA_DIA: Record<DiaSemana, string> = {
+  LUN: 'Lunes',
+  MAR: 'Martes',
+  MIE: 'Miércoles',
+  JUE: 'Jueves',
+  VIE: 'Viernes',
+  SAB: 'Sábado',
+  DOM: 'Domingo',
+};

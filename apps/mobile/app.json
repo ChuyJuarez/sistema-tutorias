@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Sistema de Tutorías",
+    "name": "Sistema de Tutorías Facultad de Ciencias",
     "slug": "sistema-tutorias-mobile",
     "version": "0.1.0",
     "orientation": "portrait",
@@ -11,6 +11,7 @@
       "icon": "./assets/expo.icon"
     },
     "android": {
+      "package": "com.sistematutorias.mobile",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/images/android-icon-foreground.png",

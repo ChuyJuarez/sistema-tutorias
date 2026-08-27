@@ -52,66 +52,66 @@ export default function ChangePasswordPage() {
   };
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-950 px-4 text-slate-100">
+    <main className="flex min-h-screen items-center justify-center bg-bg px-4 text-fg">
       <form
         onSubmit={handleSubmit(onSubmit)}
-        className="w-full max-w-sm rounded-lg border border-slate-800 bg-slate-900 p-8"
+        className="w-full max-w-sm rounded-lg border border-line bg-surface p-8"
       >
         <h1 className="text-xl font-bold">
           {forzado ? 'Debes cambiar tu contraseña' : 'Cambiar contraseña'}
         </h1>
         {forzado && (
-          <p className="mt-1 text-sm text-slate-400">
+          <p className="mt-1 text-sm text-subtle">
             Tu contraseña es temporal. Cámbiala para continuar.
           </p>
         )}
 
         <div className="mt-6 space-y-4">
           <div>
-            <label className="block text-sm text-slate-300">Contraseña actual</label>
+            <label className="block text-sm text-fg">Contraseña actual</label>
             <input
               type="password"
               autoComplete="current-password"
               {...register('passwordActual')}
-              className="mt-1 w-full rounded border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100"
+              className="mt-1 w-full rounded border border-line-strong bg-bg px-3 py-2 text-sm text-fg"
             />
             {errors.passwordActual && (
-              <p className="mt-1 text-xs text-red-400">{errors.passwordActual.message}</p>
+              <p className="mt-1 text-xs text-danger">{errors.passwordActual.message}</p>
             )}
           </div>
 
           <div>
-            <label className="block text-sm text-slate-300">Nueva contraseña</label>
+            <label className="block text-sm text-fg">Nueva contraseña</label>
             <input
               type="password"
               autoComplete="new-password"
               {...register('passwordNueva')}
-              className="mt-1 w-full rounded border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100"
+              className="mt-1 w-full rounded border border-line-strong bg-bg px-3 py-2 text-sm text-fg"
             />
             {errors.passwordNueva && (
-              <p className="mt-1 text-xs text-red-400">{errors.passwordNueva.message}</p>
+              <p className="mt-1 text-xs text-danger">{errors.passwordNueva.message}</p>
             )}
           </div>
 
           <div>
-            <label className="block text-sm text-slate-300">Confirmar nueva contraseña</label>
+            <label className="block text-sm text-fg">Confirmar nueva contraseña</label>
             <input
               type="password"
               autoComplete="new-password"
               {...register('confirmar')}
-              className="mt-1 w-full rounded border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100"
+              className="mt-1 w-full rounded border border-line-strong bg-bg px-3 py-2 text-sm text-fg"
             />
             {errors.confirmar && (
-              <p className="mt-1 text-xs text-red-400">{errors.confirmar.message}</p>
+              <p className="mt-1 text-xs text-danger">{errors.confirmar.message}</p>
             )}
           </div>
 
-          {errors.root && <p className="text-xs text-red-400">{errors.root.message}</p>}
+          {errors.root && <p className="text-xs text-danger">{errors.root.message}</p>}
 
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full rounded bg-emerald-600 py-2 text-sm font-semibold text-white hover:bg-emerald-500 disabled:opacity-50"
+            className="w-full rounded bg-primary py-2 text-sm font-semibold text-on-primary hover:bg-primary-hover disabled:opacity-50"
           >
             {isSubmitting ? 'Guardando…' : 'Cambiar contraseña'}
           </button>

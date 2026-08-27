@@ -55,10 +55,10 @@ export default function MiCuentaPage() {
   return (
     <div className="max-w-md">
       <h1 className="text-2xl font-bold">Mi cuenta</h1>
-      <p className="mt-1 text-sm text-slate-400">Cambia tu contraseña.</p>
+      <p className="mt-1 text-sm text-subtle">Cambia tu contraseña.</p>
       <form
         onSubmit={handleSubmit(onSubmit)}
-        className="mt-6 space-y-4 rounded-lg border border-slate-800 bg-slate-900 p-6"
+        className="mt-6 space-y-4 rounded-lg border border-line bg-surface p-6"
       >
         <Campo label="Contraseña actual" error={errors.passwordActual?.message}>
           <input

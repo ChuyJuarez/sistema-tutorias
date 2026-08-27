@@ -289,6 +289,11 @@ async function main(): Promise<void> {
       eventoId: eDeportivo.id,
       alumnoId: a1.id,
       fechaHoraLocal: rel(-2),
+      fecha: (() => {
+        const d = rel(-2);
+        d.setUTCHours(0, 0, 0, 0);
+        return d;
+      })(),
       registradoPorUserId: adminId,
       origen: 'online',
       syncUuid: crypto.randomUUID(),

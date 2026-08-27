@@ -78,12 +78,12 @@ export default function HistorialModal({
 
   return (
     <Modal titulo={`Historial de ${alumnoNombre}`} onClose={onClose} ancho="max-w-3xl">
-      <div className="flex flex-wrap gap-2 border-b border-slate-800 pb-2">
+      <div className="flex flex-wrap gap-2 border-b border-line pb-2">
         {tabs.map((t) => (
           <button
             key={t}
             className={`rounded px-3 py-1.5 text-sm ${
-              tab === t ? 'bg-slate-700 text-white' : 'text-slate-300 hover:bg-slate-800'
+              tab === t ? 'bg-hover text-fg' : 'text-fg hover:bg-elevated'
             }`}
             onClick={() => setTab(t)}
           >
@@ -107,30 +107,28 @@ export default function HistorialModal({
         </div>
       )}
 
-      <div className="mt-4 max-h-80 space-y-3 overflow-auto">
-        {isLoading && <p className="text-slate-400">Cargando…</p>}
+      <div className="mt-4 max-h-[50vh] space-y-3 overflow-y-auto pr-1">
+        {isLoading && <p className="text-subtle">Cargando…</p>}
         {historial?.items.length === 0 && (
-          <p className="text-slate-500">Sin registros de este tipo.</p>
+          <p className="text-muted">Sin registros de este tipo.</p>
         )}
         {historial?.items.map((h) => (
-          <div key={h.id} className="rounded-lg border border-slate-700 bg-slate-950 p-3">
+          <div key={h.id} className="rounded-lg border border-line-strong bg-bg p-3">
             <div className="flex items-center justify-between">
-              <span className="text-sm font-semibold text-slate-200">
+              <span className="text-sm font-semibold text-fg">
                 {new Date(h.fecha).toLocaleDateString('es-MX', { dateStyle: 'short' })}
               </span>
               <div className="flex items-center gap-2">
                 <span
-                  className={`rounded px-2 py-0.5 text-xs ${
-                    h.nivelConfidencialidad === 'alto'
-                      ? 'bg-red-900/50 text-red-200'
-                      : 'bg-slate-800 text-slate-300'
+                  className={`badge ${
+                    h.nivelConfidencialidad === 'alto' ? 'badge-danger' : 'badge-neutral'
                   }`}
                 >
                   {h.nivelConfidencialidad}
                 </span>
                 {puedeRegistrar && (
                   <button
-                    className="rounded bg-red-900/60 px-2 py-0.5 text-xs text-red-100 hover:bg-red-800"
+                    className="rounded bg-danger px-2 py-0.5 text-xs text-white hover:bg-danger/90"
                     onClick={() =>
                       window.confirm('¿Eliminar este registro?') && eliminar.mutate(h.id)
                     }
@@ -140,8 +138,8 @@ export default function HistorialModal({
                 )}
               </div>
             </div>
-            <p className="mt-1 text-sm text-slate-300">{h.descripcion}</p>
-            <p className="mt-1 text-xs text-slate-500">
+            <p className="mt-1 text-sm text-fg">{h.descripcion}</p>
+            <p className="mt-1 text-xs text-muted">
               Registró: {h.registradoPor?.nombre} {h.registradoPor?.apellidos}
             </p>
           </div>
@@ -150,7 +148,7 @@ export default function HistorialModal({
 
       {puedeRegistrar && (
         <form
-          className="mt-4 space-y-3 rounded-lg border border-slate-800 bg-slate-900 p-4"
+          className="mt-4 space-y-3 rounded-lg border border-line bg-surface p-4"
           onSubmit={(e) => {
             e.preventDefault();
             if (form.descripcion.trim().length < 3) {
@@ -161,7 +159,7 @@ export default function HistorialModal({
             crear.mutate();
           }}
         >
-          <h3 className="text-sm font-semibold text-slate-300">
+          <h3 className="text-sm font-semibold text-fg">
             Nuevo registro ({ETIQUETA_TIPO[tab]})
           </h3>
           <Campo label="Descripción">
@@ -207,9 +205,9 @@ export default function HistorialModal({
             {verAuditoria ? 'Ocultar' : 'Ver'} auditoría de accesos
           </button>
           {verAuditoria && (
-            <div className="mt-3 max-h-64 overflow-auto rounded-lg border border-slate-800">
+            <div className="mt-3 max-h-64 overflow-auto rounded-lg border border-line">
               <table className="w-full text-xs">
-                <thead className="bg-slate-900 text-left text-slate-400">
+                <thead className="bg-elevated text-left text-subtle">
                   <tr>
                     <th className="px-3 py-2">Fecha</th>
                     <th className="px-3 py-2">Usuario</th>
@@ -217,10 +215,10 @@ export default function HistorialModal({
                     <th className="px-3 py-2">Registro</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-800">
+                <tbody className="divide-y divide-line">
                   {auditoria?.map((l) => (
                     <tr key={l.id}>
-                      <td className="px-3 py-2 text-slate-400">
+                      <td className="px-3 py-2 text-subtle">
                         {new Date(l.fecha).toLocaleString('es-MX', {
                           dateStyle: 'short',
                           timeStyle: 'short',
@@ -231,25 +229,25 @@ export default function HistorialModal({
                       </td>
                       <td className="px-3 py-2">
                         <span
-                          className={`rounded px-1.5 py-0.5 ${
+                          className={`badge ${
                             l.accion === 'ver'
-                              ? 'bg-sky-900/50 text-sky-200'
+                              ? 'badge-info'
                               : l.accion === 'crear'
-                                ? 'bg-emerald-900/50 text-emerald-200'
-                                : 'bg-amber-900/50 text-amber-200'
+                                ? 'badge-success'
+                                : 'badge-warning'
                           }`}
                         >
                           {l.accion}
                         </span>
                       </td>
-                      <td className="px-3 py-2 text-slate-400">
+                      <td className="px-3 py-2 text-subtle">
                         [{l.historial?.tipo}] {l.historial?.descripcion}
                       </td>
                     </tr>
                   ))}
                   {auditoria && auditoria.length === 0 && (
                     <tr>
-                      <td className="px-3 py-2 text-slate-500" colSpan={4}>
+                      <td className="px-3 py-2 text-muted" colSpan={4}>
                         Sin accesos registrados.
                       </td>
                     </tr>

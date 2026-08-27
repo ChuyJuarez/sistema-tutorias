@@ -31,6 +31,7 @@ model User {
   eventosCreados         Evento[]          @relation("EventoCreador")
   asistenciasRegistradas AsistenciaEvento[] @relation("AsistenciaRegistradaPor")
   encuestasCreadas       Encuesta[]        @relation("EncuestaCreador")
+  calificacionesRegistradas Calificacion[] @relation("CalificacionRegistradoPor")
 
   @@map("users")
 }
@@ -89,8 +90,27 @@ model Carrera {
   tutores           Tutor[]
   eventos           Evento[]  @relation("EventoCarrera")
   encuestas         Encuesta[] @relation("EncuestaCarrera")
+  materias          Materia[] @relation("MateriaCarrera")
 
   @@map("carreras")
+}
+
+model Materia {
+  id                     String   @id @default(cuid())
+  nombre                 String
+  carreraId              String
+  // Dato meramente informativo: no crea usuario ni tiene permisos asociados.
+  nombreMaestroEncargado String?
+  activa                 Boolean  @default(true)
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
+
+  carrera       Carrera       @relation("MateriaCarrera", fields: [carreraId], references: [id])
+  calificaciones Calificacion[]
+
+  @@unique([carreraId, nombre])
+  @@index([carreraId])
+  @@map("materias")
 }
 
 model Alumno {
@@ -109,6 +129,7 @@ model Alumno {
   historial   HistorialAlumno[]
   asistencias AsistenciaEvento[]
   respuestasEncuesta RespuestaEncuesta[]
+  calificaciones      Calificacion[]     @relation("AlumnoCalificaciones")
 
   @@index([carreraId])
   @@index([estado])
@@ -157,6 +178,8 @@ model Evento {
   fechaInicio     DateTime
   fechaFin        DateTime
   horasOtorgadas  Float
+  esRecurrente    Boolean   @default(false)
+  diasSemana      String[]  @default([]) // LUN|MAR|MIE|JUE|VIE|SAB|DOM (vacío si no recurrente)
   activo          Boolean   @default(true)
   creadoPorUserId String
   createdAt       DateTime  @default(now())
@@ -175,6 +198,9 @@ model AsistenciaEvento {
   eventoId            String
   alumnoId            String
   fechaHoraLocal      DateTime
+  // Día natural (sin hora) calculado por el servidor a partir de fechaHoraLocal.
+  // Garantiza una sola asistencia contable por alumno/evento/día (eventos recurrentes).
+  fecha               DateTime @db.Date
   fechaHoraServidor   DateTime @default(now())
   registradoPorUserId String
   origen              String   @default("online") // online | sync_offline
@@ -185,6 +211,7 @@ model AsistenciaEvento {
   registradoPor User   @relation("AsistenciaRegistradaPor", fields: [registradoPorUserId], references: [id])
 
   @@unique([eventoId, alumnoId, syncUuid])
+  @@unique([eventoId, alumnoId, fecha])
   @@index([eventoId])
   @@index([alumnoId])
   @@map("asistencias_evento")
@@ -278,7 +305,33 @@ model PeriodoAcademico {
   createdAt               DateTime @default(now())
   updatedAt               DateTime @updatedAt
 
+  calificaciones Calificacion[] @relation("PeriodoCalificaciones")
+
   @@map("periodos_academicos")
+}
+
+model Calificacion {
+  id                  String   @id @default(cuid())
+  alumnoId            String
+  materiaId           String
+  periodoAcademicoId  String
+  // Rango 0-100 (decisión documentada en docs/ESTADO.md Fase 11). Hasta 2 decimales.
+  valor               Float
+  fecha               DateTime @default(now())
+  registradoPorUserId String
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  alumno           Alumno          @relation("AlumnoCalificaciones", fields: [alumnoId], references: [id], onDelete: Cascade)
+  materia          Materia         @relation(fields: [materiaId], references: [id])
+  periodoAcademico PeriodoAcademico @relation("PeriodoCalificaciones", fields: [periodoAcademicoId], references: [id])
+  registradoPor    User            @relation("CalificacionRegistradoPor", fields: [registradoPorUserId], references: [id])
+
+  @@unique([alumnoId, materiaId, periodoAcademicoId])
+  @@index([materiaId])
+  @@index([periodoAcademicoId])
+  @@index([alumnoId])
+  @@map("calificaciones")
 }
 
 model PasswordResetLog {

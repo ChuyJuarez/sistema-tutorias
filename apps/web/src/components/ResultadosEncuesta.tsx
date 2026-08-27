@@ -11,7 +11,7 @@ function BarraDistribucion({
 }) {
   const etiquetas = opciones ?? (distribucion ? Object.keys(distribucion) : []);
   if (etiquetas.length === 0) {
-    return <p className="text-sm text-slate-500">Sin respuestas.</p>;
+    return <p className="text-sm text-muted">Sin respuestas.</p>;
   }
   return (
     <div className="mt-2 space-y-1.5">
@@ -20,11 +20,11 @@ function BarraDistribucion({
         const pct = total > 0 ? Math.round((n / total) * 100) : 0;
         return (
           <div key={op} className="flex items-center gap-2">
-            <span className="w-44 truncate text-xs text-slate-300">{op}</span>
-            <div className="h-4 flex-1 overflow-hidden rounded bg-slate-800">
-              <div className="h-4 rounded bg-emerald-600" style={{ width: `${pct}%` }} />
+            <span className="w-44 truncate text-xs text-fg">{op}</span>
+            <div className="h-4 flex-1 overflow-hidden rounded bg-elevated">
+              <div className="h-4 rounded bg-accent" style={{ width: `${pct}%` }} />
             </div>
-            <span className="w-20 text-right text-xs text-slate-400">
+            <span className="w-20 text-right text-xs text-subtle">
               {n} ({pct}%)
             </span>
           </div>
@@ -36,10 +36,10 @@ function BarraDistribucion({
 
 function PreguntaResultado({ p }: { p: ResultadoPregunta }) {
   return (
-    <div className="rounded-lg border border-slate-700 bg-slate-950 p-4">
-      <p className="text-sm font-medium text-slate-200">
+    <div className="rounded-lg border border-line-strong bg-bg p-4">
+      <p className="text-sm font-medium text-fg">
         {p.titulo}
-        <span className="ml-2 text-xs font-normal text-slate-500">
+        <span className="ml-2 text-xs font-normal text-muted">
           ({p.respondidas}/{p.total} respondidas)
         </span>
       </p>
@@ -51,13 +51,13 @@ function PreguntaResultado({ p }: { p: ResultadoPregunta }) {
         />
       )}
       {(p.tipo === 'escala' || p.tipo === 'numerico') && p.promedio !== null && (
-        <p className="mt-2 text-xs text-slate-400">
-          Promedio: <strong className="text-slate-200">{p.promedio?.toFixed(2)}</strong> · Mín:{' '}
+        <p className="mt-2 text-xs text-subtle">
+          Promedio: <strong className="text-fg">{p.promedio?.toFixed(2)}</strong> · Mín:{' '}
           {p.min} · Máx: {p.max}
         </p>
       )}
       {p.tipo === 'texto' && (
-        <p className="mt-1 text-xs text-slate-500">{p.respondidas} respuestas de texto.</p>
+        <p className="mt-1 text-xs text-muted">{p.respondidas} respuestas de texto.</p>
       )}
     </div>
   );
@@ -67,11 +67,11 @@ export default function ResultadosEncuestaView({ data }: { data: ResultadosEncue
   return (
     <div className="space-y-4">
       <div>
-        <h3 className="text-lg font-semibold text-slate-100">{data.encuesta.titulo}</h3>
-        <p className="text-sm text-slate-400">{data.encuesta.descripcion}</p>
-        <p className="mt-1 text-sm text-slate-400">
+        <h3 className="text-lg font-semibold text-fg">{data.encuesta.titulo}</h3>
+        <p className="text-sm text-subtle">{data.encuesta.descripcion}</p>
+        <p className="mt-1 text-sm text-subtle">
           Total de respuestas:{' '}
-          <strong className="text-slate-200">{data.encuesta.totalRespuestas}</strong>
+          <strong className="text-fg">{data.encuesta.totalRespuestas}</strong>
         </p>
       </div>
       {data.preguntas.map((p) => (

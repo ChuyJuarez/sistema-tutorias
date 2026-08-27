@@ -223,9 +223,9 @@ export default function UsuariosPage() {
         )}
       </div>
 
-      <div className="mt-4 overflow-x-auto rounded-lg border border-slate-800">
+      <div className="mt-4 overflow-x-auto rounded-lg border border-line">
         <table className="w-full text-sm">
-          <thead className="bg-slate-900 text-left text-slate-400">
+          <thead className="bg-elevated text-left text-subtle">
             <tr>
               <th className="px-4 py-3">Nombre</th>
               <th className="px-4 py-3">Correo</th>
@@ -235,10 +235,10 @@ export default function UsuariosPage() {
               <th className="px-4 py-3">Acciones</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-800">
+          <tbody className="divide-y divide-line">
             {isLoading && (
               <tr>
-                <td className="px-4 py-3 text-slate-500" colSpan={6}>
+                <td className="px-4 py-3 text-muted" colSpan={6}>
                   Cargando…
                 </td>
               </tr>
@@ -248,39 +248,35 @@ export default function UsuariosPage() {
                 <td className="px-4 py-3">
                   {u.nombre} {u.apellidos}
                 </td>
-                <td className="px-4 py-3 text-slate-400">{u.email}</td>
+                <td className="px-4 py-3 text-subtle">{u.email}</td>
                 <td className="px-4 py-3">
                   <div className="flex flex-wrap gap-1">
                     {u.roles.map((r) => (
                       <span
                         key={r.id}
-                        className="rounded bg-slate-800 px-1.5 py-0.5 text-xs text-slate-300"
+                        className="rounded bg-elevated px-1.5 py-0.5 text-xs text-fg"
                       >
                         {ETIQUETA_ROL[r.nombre] ?? r.nombre}
                       </span>
                     ))}
                   </div>
                 </td>
-                <td className="px-4 py-3 text-slate-400">{u.carrera?.nombre ?? '—'}</td>
+                <td className="px-4 py-3 text-subtle">{u.carrera?.nombre ?? '—'}</td>
                 <td className="px-4 py-3">
-                  <span
-                    className={`rounded px-2 py-0.5 text-xs ${
-                      u.activo ? 'bg-emerald-900/50 text-emerald-300' : 'bg-red-900/50 text-red-300'
-                    }`}
-                  >
+                  <span className={`badge ${u.activo ? 'badge-success' : 'badge-danger'}`}>
                     {u.activo ? 'activo' : 'inactivo'}
                   </span>
                 </td>
                 <td className="px-4 py-3">
                   <div className="flex flex-wrap gap-2">
                     <button
-                      className="rounded bg-slate-800 px-2 py-1 text-xs text-slate-200 hover:bg-slate-700"
+                      className="rounded bg-elevated px-2 py-1 text-xs text-fg hover:bg-hover"
                       onClick={() => abrirEdicion(u)}
                     >
                       Editar
                     </button>
                     <button
-                      className="rounded bg-amber-900 px-2 py-1 text-xs text-amber-100 hover:bg-amber-800"
+                      className="rounded bg-warning px-2 py-1 text-xs text-white hover:bg-warning/90"
                       onClick={() => restablecer.mutate(u.id)}
                     >
                       Restablecer contraseña
@@ -294,7 +290,7 @@ export default function UsuariosPage() {
       </div>
 
       {usuarios && (
-        <div className="mt-4 flex items-center gap-3 text-sm text-slate-400">
+        <div className="mt-4 flex items-center gap-3 text-sm text-subtle">
           <button
             className={btnSecundario}
             disabled={page <= 1}
@@ -358,7 +354,7 @@ export default function UsuariosPage() {
             <Campo label="Roles">
               <div className="mt-1 grid grid-cols-2 gap-2">
                 {opcionesRol.map((r) => (
-                  <label key={r} className="flex items-center gap-2 text-sm text-slate-300">
+                  <label key={r} className="flex items-center gap-2 text-sm text-fg">
                     <input
                       type="checkbox"
                       checked={form.roles.includes(r)}
@@ -377,7 +373,7 @@ export default function UsuariosPage() {
               </div>
             </Campo>
             {esCC ? (
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-muted">
                 Carrera (fija): {userActual?.carreraCoordinada?.nombre}
               </p>
             ) : (
@@ -442,13 +438,13 @@ export default function UsuariosPage() {
 
       {tempPassword && (
         <Modal titulo="Contraseña temporal generada" onClose={() => setTempPassword(null)}>
-          <p className="text-sm text-slate-300">
+          <p className="text-sm text-fg">
             El usuario <strong>{tempPassword.email}</strong> deberá cambiarla en su primer inicio de
             sesión.
           </p>
-          <div className="mt-4 rounded border border-amber-800 bg-amber-950/40 p-4 text-center">
-            <p className="text-xs text-amber-200">Contraseña temporal (se muestra una sola vez)</p>
-            <p className="mt-1 break-all font-mono text-lg text-amber-100">
+          <div className="mt-4 rounded border border-warning/40 bg-warning-soft p-4 text-center">
+            <p className="text-xs text-warning">Contraseña temporal (se muestra una sola vez)</p>
+            <p className="mt-1 break-all font-mono text-lg text-warning">
               {tempPassword.password}
             </p>
           </div>

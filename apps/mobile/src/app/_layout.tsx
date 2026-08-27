@@ -3,6 +3,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
+import { useApiConfigStore } from '../lib/api-config';
 import { useAuthStore } from '../lib/auth';
 import { initDb } from '../lib/db';
 import { iniciarMonitoreoRed } from '../lib/netinfo';
@@ -11,6 +12,8 @@ import { colores } from '../theme';
 export default function RootLayout() {
   const cargando = useAuthStore((s) => s.cargando);
   const restaurar = useAuthStore((s) => s.restaurar);
+  const configCargando = useApiConfigStore((s) => s.cargando);
+  const restaurarConfig = useApiConfigStore((s) => s.restaurar);
 
   useEffect(() => {
     (async () => {
@@ -19,15 +22,15 @@ export default function RootLayout() {
       } catch (e) {
         console.error('[db] error al inicializar SQLite', e);
       }
-      await restaurar();
+      await Promise.all([restaurar(), restaurarConfig()]);
     })();
     const unsubscribe = iniciarMonitoreoRed();
     return () => {
       unsubscribe();
     };
-  }, [restaurar]);
+  }, [restaurar, restaurarConfig]);
 
-  if (cargando) {
+  if (cargando || configCargando) {
     return (
       <View style={styles.carga}>
         <Text style={styles.cargaTexto}>Cargando…</Text>

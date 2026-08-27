@@ -16,6 +16,7 @@ eventosRouter.get(
   requirePermission(PERMISOS.eventos.tomarAsistencia),
   eventosController.alumnosEvento,
 );
+eventosRouter.get('/:id/ocurrencias', authenticate, eventosController.ocurrencias);
 eventosRouter.get('/:id', authenticate, eventosController.detalle);
 eventosRouter.post(
   '/',

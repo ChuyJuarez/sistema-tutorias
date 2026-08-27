@@ -1,5 +1,247 @@
 # Estado del Proyecto
 
+## Fase 13 — Eventos recurrentes, una asistencia por día y fix de horas del evento (completada)
+
+- **Fecha:** 2026-08-27
+- **Entregables:**
+  - **Modelo Evento recurrente**: campos `esRecurrente` (boolean, default false) y
+    `diasSemana` (`LUN|MAR|MIE|JUE|VIE|SAB|DOM`, vacío si no recurrente). Se reutilizan
+    `fechaInicio`/`fechaFin` como rango de la recurrencia. Migración
+    `20260827060000_fase13_eventos_recurrentes`.
+  - **AsistenciaEvento.fecha**: columna `DATE` (solo día) calculada por el servidor a partir
+    de `fechaHoraLocal` (día UTC, `startOfDay`) al insertar — nunca la envía el cliente. La
+    migración rellena los registros existentes desde `fechaHoraLocal` (no cambia datos
+    previos de eventos no recurrentes).
+  - **Nueva restricción única `(eventoId, alumnoId, fecha)`**: garantiza una sola asistencia
+    contable por alumno/evento/día natural. Se conserva la única `(eventoId, alumnoId,
+    syncUuid)` para la idempotencia de reintentos de la Fase 5.
+  - **Validación al registrar** (POST y batch):
+    - No recurrente: mismo comportamiento de Fase 5 (una asistencia por alumno por evento).
+    - Recurrente: si el día de `fechaHoraLocal` no está en `diasSemana` → **`dia_no_valido`**
+      (no se guarda); si ya existe asistencia del alumno ese día → **`ya_registrado_hoy`**.
+    - El reenvío del mismo `syncUuid` sigue devolviendo **`ya_existente`** (chequeo de
+      idempotencia antes de la regla de recurrencia). La respuesta por item del batch mantiene
+      el mismo formato (`index`, `resultado`, `motivo`); solo se ampliaron los valores posibles
+      del catálogo de resultados.
+  - **Horas extracurriculares**: sin cambios de lógica; el cálculo ya suma por registro
+    (`suma[tipo] += horasOtorgadas` por asistencia), así que N días válidos de un recurrente de
+    H horas = N×H (verificado con test).
+  - **`GET /eventos/:id/ocurrencias?desde=&hasta=`**: calcula al vuelo las fechas válidas del
+    evento recurrente en el rango (máx. 366 días como defensa), para la agenda del frontend.
+  - **Fix bug de horas otorgadas**: la causa raíz era el input en `EventosPage.tsx` con
+    `min={0.1}` + `step="0.5"`, que generaba la secuencia rara (0.6, 1.1, 1.6…). Se cambió a
+    `min={0.25}` + `step="0.25"` y el esquema compartido a `min 0.25` (sin `multipleOf`, se
+    aceptan valores como 1, 1.5, 2, 3). Se verificó creación y edición (el valor se recarga
+    correctamente con `String(e.horasOtorgadas)`).
+  - **Frontend**: switch "Evento recurrente" con selector multi-día Lun-Dom en el formulario
+    de eventos; columna "Recurrencia" en la tabla; modal "Ocurrencias" (agenda por día) para
+    eventos recurrentes; mensajes distintos en la pantalla de asistencia web para
+    `ya_registrado_hoy` ("Este alumno ya tiene asistencia registrada hoy para este evento") y
+    `dia_no_valido` ("Hoy no corresponde asistencia para este evento").
+  - **Pruebas de integración Fase 13** (6 nuevas; suite total **113/113**): lunes y jueves
+    válidos → creado; martes → `dia_no_valido`; segundo escaneo el mismo lunes (syncUuid
+    distinto) → `ya_registrado_hoy`; reenvío del mismo syncUuid → `ya_existente`; horas = 2×
+    horasOtorgadas; batch por item con los nuevos resultados; evento no recurrente sin
+    regresión (Fase 5); ocurrencias ordenadas; esquema acepta 1/1.5/2/3 y rechaza 0.1.
+- **Decisiones por ambigüedad:**
+  - `fecha` se calcula como **día UTC** de `fechaHoraLocal` (el servidor no conoce la zona del
+    evento; se usa la misma base para validar el día de la semana y la unicidad, de modo que
+    ambas reglas son consistentes). En escaneos cercanos a medianoche la fecha local del
+    dispositivo podría diferir del día UTC; se documenta como limitación.
+  - `horasOtorgadas`: mínimo **0.25** y `step` 0.25 en el formulario; el backend acepta
+    cualquier decimal ≥ 0.25 (no se restringe a múltiplos).
+  - El catálogo de resultados del batch se amplía (`creado | ya_existente | ya_registrado_hoy
+    | dia_no_valido | error`) sin cambiar la forma de la respuesta.
+- **Deuda técnica / pendientes:**
+  - **apps/mobile no se tocó (restricción de la fase)**: `sync.ts` solo marca como
+    sincronizados los resultados `creado`/`ya_existente`; ante `ya_registrado_hoy` o
+    `dia_no_valido` el item queda `pendiente` (se reintentará y el servidor responderá lo
+    mismo). No genera datos incorrectos, pero conviene que una fase futura de móvil trate esos
+    resultados como finales (marcar sincronizado/descartar) para no acumular pendientes. El
+    servidor ya responde el contrato completo; la app muestra el `motivo` cuando sí procesa.
+  - La generación/lectura del QR no cambió (reutiliza `parsearQrContenido` de Fase 5).
+
+## Fase 12 — Sistema de diseño, tema claro/oscuro, scroll e iconos de fecha (completada)
+
+- **Fecha:** 2026-08-26
+- **Entregables:**
+  - **Sistema de diseño** con la paleta del logo de la Facultad de Ciencias (UABJO):
+    primario `#14143C`, primario oscuro `#0A0A28`, secundario `#C0C1D5`, acento `#4A4A8C`.
+    Todos los colores migrados de la paleta `slate/emerald` anterior a **tokens semánticos**
+    (definidos en `apps/web/src/index.css`, expuestos a Tailwind v4 vía `@theme inline`):
+    `bg-bg`, `bg-surface`, `bg-elevated`, `bg-hover`, `border-line`, `text-fg`,
+    `text-subtle`, `text-muted`, `bg-primary`, `bg-accent`, estados
+    `success/warning/danger/info` y badges `.badge-*`. Sin colores sueltos hardcodeados.
+    Detalle completo en `/docs/DISENO.md`.
+  - **Modo claro/oscuro**: selector `ThemeToggle` (claro/oscuro/sistema) en la navegación
+    (todos los layouts por rol), en el login y en la pantalla de asistencia; persiste en
+    `localStorage` (`tutorias-theme`), respeta `prefers-color-scheme` la primera vez y un
+    script inline en `index.html` aplica el tema antes de renderizar (sin FOUC). Transición
+    suave con la clase `theme-anim`. El fondo de página en modo oscuro es el gris neutro
+    `#121218` (no el azul marino), reservando `#14143C`/`#4A4A8C` para navegación/acentos.
+  - **Bug de scroll en el historial del alumno corregido**: la causa era el `Modal` sin alto
+    acotado (el contenido largo desbordaba al scroll del documento). Se acotó el modal a
+    `max-h-[calc(100vh-2rem/4rem)]` con cuerpo `overflow-y-auto` y encabezado fijo, y se dio
+    scroll interno propio (`max-h-[50vh]`/`55vh` + `overflow-y-auto`) a los paneles largos.
+    **Otras pantallas corregidas con el mismo patrón**: listado de calificaciones
+    (`CalificacionesModal`), listado de materias (`MateriasModal`), detalle de respuestas de
+    encuestas (`EncuestasPage`) y el historial/auditoría de `HistorialModal`.
+  - **Iconos de fecha/hora visibles en ambos modos**: los inputs `date`/`datetime-local`
+    (eventos, sesiones, periodos, encuestas, historial, calificaciones) ahora usan
+    `color-scheme` + un filtro CSS en modo claro (`::-webkit-calendar-picker-indicator`)
+    que tiñe el ícono con el azul institucional; en modo oscuro Chromium lo pinta claro.
+    Se revisaron los demás íconos/estados monocromáticos (tabs, filas activas, botones de
+    archivo) migrados a tokens con `currentColor`.
+  - **Contraste WCAG AA verificado** (ver `/docs/DISENO.md` §5): todas las parejas clave
+    ≥ 4.5:1 (mínimo 4.51:1, warning claro; botones primarios 7.9–19.3:1).
+- **Pantallas afectadas**: navegación (`layouts.tsx`), login, cambio de contraseña, mi
+  cuenta, dashboards (admin/CG/CC/tutor/alumno), carreras, usuarios, alumnos, importación,
+  periodos, sesiones (tutor/coordinador/alumno), eventos, asistencia, encuestas (gestión y
+  alumno), QR, horas, historial y calificaciones (modales).
+- **Decisión de paleta**: en modo oscuro los botones primarios usan el **acento** `#4A4A8C`
+  (y hover `#5C5CAA`) en lugar del azul marino `#14143C`, porque sobre el fondo `#121218`
+  el marino tendría contraste casi nulo con la superficie; el marino se reserva para la
+  navegación. Documentado en `/docs/DISENO.md`.
+- **Pendientes:**
+  - Los `select` nativos y los pickers de fecha conservan el estilo del navegador
+    (controlados por `color-scheme`); no hay un componente de fecha propio, se documentó en
+    `/docs/DISENO.md` §4.
+  - No hay suite de *screenshot tests* visuales; la verificación se hizo de forma manual en
+    ambos modos y por rol. Un test de regresión visual (Playwright snapshot) queda como
+    mejora.
+  - El chunk del bundle web supera 500 kB (warning de Vite preexistente); el refactor
+    visual no lo agravó.
+
+## Fase 11 — Materias por carrera y calificaciones por alumno (completada)
+
+- **Fecha:** 2026-08-26
+- **Entregables:**
+  - **Modelos**: `Materia` (nombre, carreraId, `nombreMaestroEncargado` informativo, activa;
+    única `(carreraId, nombre)` — el mismo nombre en dos carreras son dos registros distintos) y
+    `Calificacion` (alumnoId, materiaId, periodoAcademicoId, valor, fecha, registradoPorUserId;
+    única `(alumnoId, materiaId, periodoAcademicoId)` — una calificación vigente por
+    alumno/materia/periodo, se reemplaza sin duplicar). Migración `20260827045325_fase11_materias_calificaciones`.
+  - **Rango de calificaciones**: se eligió **0-100** (hasta 2 decimales). No existía una
+    convención previa de calificaciones en el sistema; `horasOtorgadas` es 0-200 y no aplica.
+    Documentado en `packages/shared/src/schemas/calificaciones.ts` (`RANGO_CALIFICACION_MIN/MAX`).
+  - **Materias** (`/carreras/:carreraId/materias`): listado con búsqueda por nombre y filtro
+    por activa (cualquier usuario autenticado puede listar — el Tutor solo las ve y las usa en
+    calificaciones); crear/editar/eliminar con `materias.gestionar` (CC acotado a su carrera,
+    CG/Admin cualquier carrera). Eliminar está restringido (409) si la materia tiene
+    calificaciones (se sugiere desactivar en su lugar). `nombreMaestroEncargado` es un campo
+    informativo que no crea usuario ni tiene permisos.
+  - **Calificaciones con acceso escalonado** (helper `resolverAccesoCalificaciones`, más
+    estricto que el historial: un Tutor SOLO ve/edita a sus tutorados asignados, no a alumnos
+    de su misma carrera):
+    - Tutor → solo `alumno.tutorUserId === ejecutor.id` (403 en otro).
+    - Coordinador de Carrera → cualquier alumno de su carrera (403 en otra).
+    - Coordinador General / Admin → cualquier alumno.
+    - Alumno → solo lectura de sus propias calificaciones.
+  - **Endpoints**: `POST/PATCH /alumnos/:alumnoId/calificaciones` (upsert por
+    alumno/materia/periodo, valida que la materia pertenezca a la carrera del alumno con error
+    claro 400), `GET /alumnos/:alumnoId/calificaciones` (historial), `GET
+    /alumnos/:alumnoId/reporte-calificaciones` (promedio general y por periodo),
+    `GET /alumnos/plantilla-importacion-calificaciones` (plantilla con hoja "Materias" de
+    referencia; si el ejecutor es CC, solo las de su carrera), `POST /calificaciones/importar`
+    (fila a fila sin abortar el lote, permiso de edición validado por alumno de cada fila,
+    identificación por `matricula`; devuelve creadas/actualizadas + detalle de errores por
+    fila), `GET /calificaciones/exportar` (filtrable por carrera/materia/periodo/matrícula,
+    CC forzado a su carrera, Tutor solo sus tutorados, Alumno solo sus propias).
+  - **Frontend**: botón "Materias" por carrera en `CarrerasPage` (`MateriasModal`); pestaña
+    "Calificaciones" por alumno en `AlumnosPage` (`CalificacionesModal`) con tabla +
+    formulario (upsert) y pestaña "Reporte" con promedios por periodo/materia; pestaña
+    "Calificaciones" en `ImportacionPage` con importación masiva (plantilla + resultados
+    correctos/erróneos) y exportación filtrada. El formulario de calificaciones solo se muestra
+    con permiso `calificaciones.editar`; el backend aplica la escalera por alumno (403 si no
+    aplica).
+  - **Permisos nuevos** en `packages/shared`: `materias.gestionar` (admin, CG, CC),
+    `calificaciones.ver` (admin, CG, CC, tutor, alumno), `calificaciones.editar` (admin, CG,
+    CC, tutor). El seed los siembra vía `ensureRolesAndPermissions` (idempotente).
+  - **Pruebas de integración Fase 11** (19 nuevas; suite total **107/107**): 403 de Tutor con
+    alumno ajeno (y con alumno de su misma carrera sin tutoría), CC acotado a su carrera, CG
+    edita cualquier carrera, Admin lee cualquier, Alumno lee propias/no ajenas y no escribe,
+    400 por materia de otra carrera, upsert sin duplicados, reporte con promedios verificables
+    contra la BD, importación mixta sin abortar con motivos (matrícula inexistente, materia de
+    otra carrera, valor fuera de rango, sin permiso), exportación .xlsx con matrícula como
+    columna y 403 al forzar otra carrera.
+- **Decisiones por ambigüedad:**
+  - Rango **0-100** (no había convención previa).
+  - `POST /alumnos/:alumnoId/calificaciones` es **upsert** por combinación
+    alumno/materia/periodo (reemplaza si existe); `PATCH` edita por id de calificación con
+    validación de colisión (409 si el nuevo combo ya tiene otra calificación).
+  - En el frontend, la edición de una calificación existente reenvía el formulario por el mismo
+    POST upsert (no hay borrado de calificaciones en la UI; la restricción única impide
+    duplicar).
+  - La importación devuelve el detalle de filas correctas/erróneas **en el cuerpo JSON**
+    (no se genera un .xlsx de resultado efímero en Redis como la importación de alumnos,
+    porque aquí no hay contraseñas que entregar).
+  - `nombreMaestroEncargado` es opcional (nulo si se desconoce); es solo informativo.
+  - Eliminar materia con calificaciones asociadas devuelve **409** (se prefiere desactivar);
+    eliminar una sin calificaciones hace borrado físico.
+- **Deuda técnica / pendientes:**
+  - No hay UI web de calificaciones para el rol Tutor (el backend lo soporta vía su endpoint);
+    la web expone calificaciones desde el perfil del alumno en `AlumnosPage`, accesible para
+    admin/CG/CC. Un panel dedicado por tutor (ver calificaciones de sus tutorados) queda como
+    mejora de una fase futura.
+  - El reporte del alumno usa tablas simples; se puede migrar a un gráfico cuando exista una
+    librería de gráficas en el web (los dashboards de Fase 8 usan barras hechas a mano).
+
+## Fase 10 — Distribución móvil y configuración de servidor en tiempo de ejecución (completada)
+
+- **Fecha:** 2026-08-16
+- **Entregables:**
+  - **Configuración del servidor en tiempo de ejecución** en `apps/mobile`:
+    - Servicio `api-config` (`src/lib/api-config.ts`) que resuelve la URL base del API con
+      precedencia: (a) valor guardado por el usuario en `expo-secure-store`, (b) valor por
+      defecto embebido en el build vía `EXPO_PUBLIC_API_URL_DEFAULT` (`app.config.ts`),
+      (c) si no hay ninguno, la app queda "sin configurar" y fuerza la pantalla de
+      configuración.
+    - Todas las llamadas HTTP (login, refresh, logout, eventos, roster, sincronización de
+      asistencias) leen la URL desde el servicio en cada request; nunca una constante fija.
+    - Pantalla `ConfigurarServidorScreen` accesible desde el login ("Configurar servidor")
+      y como compuerta obligatoria cuando la app está sin configurar. Requiere un código de
+      desbloqueo compilado (`EXPO_PUBLIC_CONFIG_UNLOCK_CODE`) antes de ver/editar la URL;
+      botón "Probar conexión" (`GET {url}/health`) y "Guardar".
+    - Al cambiar la URL se invalida la sesión (el token pertenecía al servidor anterior) y,
+      si hay asistencias pendientes por sincronizar, se muestra una advertencia antes de
+      confirmar; la cola local de SQLite no se pierde.
+  - **Build de distribución Android**:
+    - `eas.json` con perfiles `preview` y `production` (APK instalable directo), sin valores
+      de secretos en texto plano (se inyectan desde `.env` local o secretos de EAS).
+    - APK release generado y firmado (build local con `expo run:android --variant release`;
+      el template firma release con el keystore de debug). Package `com.sistematutorias.mobile`.
+    - `.gitignore` ampliado (raíz y móvil) para `*.jks`, `*.keystore`, `credentials.json` y
+      `.env`.
+  - **Documentación**: `docs/DESPLIEGUE-MOVIL.md` con comandos de build, distribución,
+    cambio de servidor paso a paso, código de configuración y respaldo del keystore.
+  - **Pruebas manuales en dispositivo físico** (instalación del APK vía adb):
+    - Build sin URL por defecto: instalación limpia ⇒ estado "sin configurar" (forzado a la
+      pantalla de configuración); código incorrecto rechazado sin mostrar la URL; código
+      correcto desbloquea.
+    - Cambio de servidor en tiempo de ejecución con el mismo APK: producción
+      (`https://api.shuyjhomelab.online`) ⇒ login OK; URL inválida ⇒ login falla; vuelta a
+      producción ⇒ login OK.
+    - Build final con `EXPO_PUBLIC_API_URL_DEFAULT=https://api.shuyjhomelab.online`:
+      instalación limpia ⇒ va directo al login y conecta con producción (login
+      `admin@midominio.com` correcto).
+  - Tests unitarios del núcleo de configuración (`api-config-core`): normalización,
+    validación y precedencia de resolución (15/15 tests de móvil).
+
+- **Deuda técnica / pendientes:**
+  - El APK se firmó con el keystore de debug del template de Expo. Para una distribución
+    formal hay que generar un keystore de release propio y respaldarlo (procedimiento en
+    `docs/DESPLIEGUE-MOVIL.md` §5). Mientras tanto, reinstalar sobre la misma instalación
+    funciona solo con el mismo keystore.
+  - En Windows el build requiere long paths habilitados y un `ninja` moderno en el CMake del
+    SDK (detallado en `docs/DESPLIEGUE-MOVIL.md` §3.1).
+  - El build actual restringe `reactNativeArchitectures=arm64-v8a` (los dispositivos del
+    parque son arm64); si se necesitan x86/x86_64 habrá que ampliar la lista.
+  - No se habilitó tráfico HTTP (cleartext): en producción se usa HTTPS. Si un despliegue
+    interno usara `http://`, habría que habilitar `usesCleartextTraffic` (por ejemplo vía
+    `expo-build-properties`) o un network security config acotado.
+  - El código de desbloqueo del build actual vive en `apps/mobile/.env` (gitignored); si se
+    pierde, se redistribuye un build con otro código.
+
 ## Fase 9 — Hardening, cifrado en reposo, E2E y despliegue (completada)
 
 - **Fecha:** 2026-08-16
@@ -299,5 +541,7 @@
 
 ## Fases pendientes
 
-Con la Fase 9 (final) quedan completadas las Fases 0 a 9 del proyecto. La deuda técnica
-acumulada se documenta al final de la sección de Fase 9.
+Con la Fase 13 quedan completadas las Fases 0 a 13 del proyecto (incluida la distribución
+móvil, materias/calificaciones, el rediseño de la interfaz con sistema de diseño y los eventos
+recurrentes con una asistencia por día). La deuda técnica acumulada se documenta al final de
+las secciones de Fase 9, Fase 10, Fase 11, Fase 12 y Fase 13.

@@ -8,6 +8,7 @@ import { apiLogin } from '../lib/api';
 import { dashboardPath } from '../lib/dashboard';
 import { useAuthStore } from '../store/auth';
 import { Campo } from '../components/ui';
+import ThemeToggle from '../components/ThemeToggle';
 
 export default function LoginPage() {
   const navigate = useNavigate();
@@ -43,13 +44,16 @@ export default function LoginPage() {
   };
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-950 px-4 text-slate-100">
+    <main className="relative flex min-h-screen items-center justify-center bg-bg px-4 text-fg">
+      <div className="absolute right-4 top-4">
+        <ThemeToggle />
+      </div>
       <form
         onSubmit={handleSubmit(onSubmit)}
-        className="w-full max-w-sm rounded-lg border border-slate-800 bg-slate-900 p-8"
+        className="w-full max-w-sm rounded-lg border border-line bg-surface p-8"
       >
         <h1 className="text-xl font-bold">{APP_NAME}</h1>
-        <p className="mt-1 text-sm text-slate-400">Inicia sesión</p>
+        <p className="mt-1 text-sm text-subtle">Inicia sesión</p>
 
         <div className="mt-6 space-y-4">
           <Campo label="Correo electrónico" error={errors.email?.message}>
@@ -57,7 +61,7 @@ export default function LoginPage() {
               type="email"
               autoComplete="email"
               {...register('email')}
-              className="mt-1 w-full rounded border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100"
+              className="mt-1 w-full rounded border border-line-strong bg-bg px-3 py-2 text-sm text-fg"
             />
           </Campo>
 
@@ -66,16 +70,16 @@ export default function LoginPage() {
               type="password"
               autoComplete="current-password"
               {...register('password')}
-              className="mt-1 w-full rounded border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100"
+              className="mt-1 w-full rounded border border-line-strong bg-bg px-3 py-2 text-sm text-fg"
             />
           </Campo>
 
-          {errors.root && <p className="text-xs text-red-400">{errors.root.message}</p>}
+          {errors.root && <p className="text-xs text-danger">{errors.root.message}</p>}
 
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full rounded bg-emerald-600 py-2 text-sm font-semibold text-white hover:bg-emerald-500 disabled:opacity-50"
+            className="w-full rounded bg-primary py-2 text-sm font-semibold text-on-primary hover:bg-primary-hover disabled:opacity-50"
           >
             {isSubmitting ? 'Ingresando…' : 'Iniciar sesión'}
           </button>

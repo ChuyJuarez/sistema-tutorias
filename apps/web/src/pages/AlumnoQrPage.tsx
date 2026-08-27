@@ -24,13 +24,13 @@ export default function AlumnoQrPage() {
   }, [alumnoId]);
 
   if (alumnoId === '') {
-    return <p className="text-slate-400">No tienes un perfil de alumno asociado.</p>;
+    return <p className="text-subtle">No tienes un perfil de alumno asociado.</p>;
   }
 
   return (
     <div>
       <h1 className="text-2xl font-bold">Mi carnet QR</h1>
-      <p className="mt-1 text-sm text-slate-400">
+      <p className="mt-1 text-sm text-subtle">
         Muestra este código para registrar tu asistencia a eventos.
       </p>
 
@@ -40,11 +40,11 @@ export default function AlumnoQrPage() {
         </div>
       )}
 
-      <div className="mt-6 inline-block rounded-lg border border-slate-800 bg-white p-4">
+      <div className="mt-6 inline-block rounded-lg border border-line bg-white p-4">
         {qrUrl ? (
           <img src={qrUrl} alt="QR del alumno" className="h-72 w-72" />
         ) : (
-          <div className="flex h-72 w-72 items-center justify-center text-slate-400">
+          <div className="flex h-72 w-72 items-center justify-center text-subtle">
             Generando…
           </div>
         )}

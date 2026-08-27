@@ -55,6 +55,13 @@ export const PERMISOS = {
     responder: 'encuestas.responder',
     verAgregados: 'encuestas.ver_agregados',
   },
+  materias: {
+    gestionar: 'materias.gestionar',
+  },
+  calificaciones: {
+    ver: 'calificaciones.ver',
+    editar: 'calificaciones.editar',
+  },
   reportes: {
     ver: 'reportes.ver',
   },
@@ -120,6 +127,17 @@ export const CATALOGO_PERMISOS: DefinicionPermiso[] = [
   { recurso: 'encuestas', accion: 'gestionar', descripcion: 'Gestionar encuestas' },
   { recurso: 'encuestas', accion: 'responder', descripcion: 'Responder encuestas' },
   { recurso: 'encuestas', accion: 'ver_agregados', descripcion: 'Ver agregados de encuestas' },
+  { recurso: 'materias', accion: 'gestionar', descripcion: 'Gestionar materias de las carreras' },
+  {
+    recurso: 'calificaciones',
+    accion: 'ver',
+    descripcion: 'Consultar calificaciones de alumnos',
+  },
+  {
+    recurso: 'calificaciones',
+    accion: 'editar',
+    descripcion: 'Registrar y editar calificaciones de alumnos',
+  },
   { recurso: 'reportes', accion: 'ver', descripcion: 'Ver reportes y dashboards' },
 ];
 
@@ -152,6 +170,9 @@ export const PERMISOS_POR_ROL: Record<string, string[]> = {
     PERMISOS.eventos.tomarAsistencia,
     PERMISOS.encuestas.gestionar,
     PERMISOS.encuestas.verAgregados,
+    PERMISOS.materias.gestionar,
+    PERMISOS.calificaciones.ver,
+    PERMISOS.calificaciones.editar,
     PERMISOS.reportes.ver,
   ],
   coordinador_carrera: [
@@ -173,6 +194,9 @@ export const PERMISOS_POR_ROL: Record<string, string[]> = {
     PERMISOS.eventos.gestionar,
     PERMISOS.encuestas.responder,
     PERMISOS.encuestas.verAgregados,
+    PERMISOS.materias.gestionar,
+    PERMISOS.calificaciones.ver,
+    PERMISOS.calificaciones.editar,
     PERMISOS.reportes.ver,
   ],
   tutor: [
@@ -183,8 +207,14 @@ export const PERMISOS_POR_ROL: Record<string, string[]> = {
     PERMISOS.historial.ver,
     PERMISOS.historial.verPsicologico,
     PERMISOS.historial.registrar,
+    PERMISOS.calificaciones.ver,
+    PERMISOS.calificaciones.editar,
   ],
-  alumno: [PERMISOS.auth.cambiarPasswordPropia, PERMISOS.encuestas.responder],
+  alumno: [
+    PERMISOS.auth.cambiarPasswordPropia,
+    PERMISOS.encuestas.responder,
+    PERMISOS.calificaciones.ver,
+  ],
   tomador_asistencia: [PERMISOS.auth.cambiarPasswordPropia, PERMISOS.eventos.tomarAsistencia],
 };
 

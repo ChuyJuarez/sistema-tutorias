@@ -7,3 +7,5 @@
 **/.env
 .env
 *.log
+# Archivo accidental con tokens (nunca debe entrar a las imágenes)
+-w

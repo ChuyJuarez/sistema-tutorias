@@ -28,6 +28,11 @@ test-results/
 playwright-report/
 blob-report/
 
+# Firma y distribución de la app móvil (nunca versionar)
+*.jks
+*.keystore
+credentials.json
+
 # Editor / SO
 .DS_Store
 .idea/
